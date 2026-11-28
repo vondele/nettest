@@ -69,6 +69,7 @@ model_config: &model_config
   l1: 1024
   l2: 32
   moe11: true
+  moe11-score-range: 2.0
   ls-factors: ""
 
 optimize_flags: &optimize_flags
@@ -138,7 +139,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 8b416a3e9955206f66ea8e145991d37324c37474
+  sha: a76e0a70ac29fc1edd034cbb3dcbbc4e97cd345c
 
 reference_code: &reference_code
   owner: TonyCongqianWang

@@ -22,7 +22,7 @@ class TestRoutingDiagnostics(unittest.TestCase):
                 )
                 paths = ["routing-settings.json", "routing-history.csv"]
                 if outcome is True:
-                    paths.append("final-routing.csv")
+                    paths.extend(("final-routing.csv", "routing-profile.txt"))
                 for name in paths:
                     (run / name).write_text(f"{name} contents")
                 (run / "last.ckpt").touch()
