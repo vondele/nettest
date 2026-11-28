@@ -69,7 +69,7 @@ model_config: &model_config
   l1: 1024
   l2: 32
   moe11: true
-  moe11-score-range: 2.0
+  moe11-score-range: 0.0
   ls-factors: ""
 
 optimize_flags: &optimize_flags
@@ -90,10 +90,12 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe11-alpha: 1.0
+  moe11-z-loss-weight: 0.0001
   moe11-temperature: 1.0
   moe11-exploration: 0.05
   moe11-probe-seed: 11
   moe11-balance: true
+  moe11-bias-span: 0.0
   moe11-dispatch: batch
   matmul-precision: &moe11_precision high
   factorized-weight-decay: "4.0e-5"
@@ -139,7 +141,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: a76e0a70ac29fc1edd034cbb3dcbbc4e97cd345c
+  sha: ce52ef4f9f84839a8e5f7d3203dc4edc72243b10
 
 reference_code: &reference_code
   owner: TonyCongqianWang
