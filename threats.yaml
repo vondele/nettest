@@ -202,7 +202,7 @@ training:
   steps:
     # First 50 epochs of the full recipe
     - <<: *common_step
-      run:
+      run: &moe11_run
         resume: none
         binpacks: *training_binpacks
         max_epochs: 50
@@ -212,3 +212,8 @@ training:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
+    - <<: *common_step
+      run:
+        <<: *moe11_run
+        resume: previous_checkpoint
+        max_epochs: 300
