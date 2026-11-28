@@ -1,3 +1,7 @@
+# MOE11 starts from the 2026-11-28 threats recipe.
+# Trainer base 3f95157e4f2009dcb49facdbcc9e5945142f685e
+# Engine base 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+# Nettest base 3d0c03966d196f14765a2086899f076ff74d250b
 training_binpacks: &training_binpacks
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
@@ -64,10 +68,8 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
-  ls-keys: "piececount:queen:pawnhalf:manyoffi"
-  ls-factors: "piececount+queen:pawnhalf:manyoffi"
-  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
-  ls-remap-min: 50
+  moe11: true
+  ls-factors: ""
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -86,10 +88,17 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
+  moe11-alpha: 1.0
+  moe11-temperature: 1.0
+  moe11-exploration: 0.05
+  moe11-probe-seed: 11
+  moe11-balance: true
+  moe11-dispatch: batch
+  matmul-precision: &moe11_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
   early-fen-skipping: 18
-  soft-early-fen_skipping: 32
+  soft-early-fen-skipping: 32
   pc-y0: -0.20
   pc-y1: 0.45
   pc-y2: 1.0
@@ -128,24 +137,27 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: a628d359d31f393bdb28262cb4f2f94d4333fb1c
 
 reference_code: &reference_code
-  owner: official-stockfish
+  owner: TonyCongqianWang
   sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  owner: TonyCongqianWang
+  sha: 4890ab51e5fdd59ecaa148c7108a7f90df666a85
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
+  runtime:
+    device: cuda:0
+    matmul-precision: *moe11_precision
 
 common_step: &common_step
   convert: *common_convert
@@ -173,21 +185,21 @@ testing:
       sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
     options:
       hash: 16
-      max_rounds: 60000
+      max_rounds: 30000
       tc: 10+0.1
     sprt:
-      nElo_interval_midpoint: -0.25
+      nElo_interval_midpoint: -0.0
       nElo_interval_width: 2
 
   reference:
     code: *reference_code
-  steps: last
+  steps: all
   testing:
     code: *testing_code
 
 training_length_options: &training_length_options
-  one-cycle-steps: 4915200
-  lambda-schedule-steps: 4593750
+  one-cycle-steps: 5108000
+  lambda-schedule-steps: 5052000
   lr: "0.4e-3"
 
 training:
@@ -215,3 +227,4 @@ training:
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
+          batch-size: 65536
