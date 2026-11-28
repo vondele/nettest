@@ -389,7 +389,12 @@ def publish_routing_diagnostics(current_sha):
     if not cidir.is_dir():
         print(f"Routing diagnostics directory: {run_dir}")
         return
-    for name in ("routing-settings.json", "routing-history.csv", "final-routing.csv"):
+    for name in (
+        "routing-settings.json",
+        "routing-history.csv",
+        "final-routing.csv",
+        "routing-profile.txt",
+    ):
         source = run_dir / name
         if source.is_file():
             destination = cidir / f"step_{current_sha}" / name
