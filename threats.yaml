@@ -1,4 +1,4 @@
-# MOE11 50-epoch diagnostic run using the full recipe's opening schedule.
+# MOE11 Soft4 run with 50- and 200-epoch checkpoints.
 # Trainer base 3f95157e4f2009dcb49facdbcc9e5945142f685e
 # Engine base 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
 # Nettest base 3d0c03966d196f14765a2086899f076ff74d250b
@@ -89,11 +89,11 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
-  moe11-alpha: 1.0
+  moe11-candidates: 4
+  moe11-alpha: 1.4
   moe11-z-loss-weight: 0.0001
-  moe11-temperature: 1.0
-  moe11-exploration: 0.05
-  moe11-probe-seed: 11
+  moe11-temperature: 0.75
+  moe11-exploration: 0.0
   moe11-balance: true
   moe11-bias-span: 0.0
   moe11-dispatch: batch
@@ -141,7 +141,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: ce52ef4f9f84839a8e5f7d3203dc4edc72243b10
+  sha: f7dea0cb20a8bab6a9e12e5715e596b75f658857
 
 reference_code: &reference_code
   owner: TonyCongqianWang
@@ -207,7 +207,7 @@ training:
         binpacks: *training_binpacks
         max_epochs: 50
         network-save-period: 0
-        repetitions: 3
+        repetitions: 1
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
@@ -216,4 +216,4 @@ training:
       run:
         <<: *moe11_run
         resume: previous_checkpoint
-        max_epochs: 300
+        max_epochs: 200
