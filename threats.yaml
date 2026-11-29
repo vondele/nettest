@@ -110,8 +110,8 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 0a71e649bdcccee5fab0cfb51ea08a34c8776ec4
+  owner: Disservin
+  sha: 4d37a9081a0fb309df70bf578e52faad0507ca98
 
 reference_code: &reference_code
   owner: official-stockfish
