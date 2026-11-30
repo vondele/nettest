@@ -293,3 +293,5 @@ training:
           lr: "1e-5"
           one-cycle-steps: 163840
           lambda-schedule-steps: 163840
+          out-offset: 0
+          out-scaling: 321
