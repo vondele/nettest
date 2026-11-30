@@ -337,7 +337,7 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     sha_short = sha[:12]
     short_nnue = f"nn-{sha_short}.nnue"
     std_nnue = nnue.parent / short_nnue
-    shutil.copy(nnue, std_nnue)
+    shutil.copyfile(nnue, std_nnue)
     print(f"Last nnue for step {current_sha} is {short_nnue}")
     print(f"nnue available as {std_nnue}")
 
@@ -351,7 +351,7 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     artifact_dir = cidir / f"step_{current_sha}"
     artifact_dir.mkdir(parents=True, exist_ok=True)
     artifact_nnue = artifact_dir / short_nnue
-    shutil.copy(nnue, artifact_nnue)
+    shutil.copyfile(nnue, artifact_nnue)
     print(f"nnue available as artifact step_{current_sha}")
 
     final_file = Path.cwd() / "scratch" / current_sha / "final.yaml"
