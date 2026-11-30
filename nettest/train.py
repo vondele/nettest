@@ -397,10 +397,11 @@ def publish_routing_diagnostics(current_sha):
     ):
         source = run_dir / name
         if source.is_file():
-            destination = cidir / f"step_{current_sha}" / name
+            artifact_name = f"{source.stem}-{current_sha}{source.suffix}"
+            destination = cidir / f"step_{current_sha}" / artifact_name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
-            print(f"Routing diagnostics: {net_url(current_sha, name)}", flush=True)
+            print(f"Routing diagnostics: {net_url(current_sha, artifact_name)}", flush=True)
 
 
 def run_step(environment, current_sha, previous_sha):
