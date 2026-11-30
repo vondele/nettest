@@ -106,9 +106,9 @@ common_run_options: &common_run_options
   pow-exp: 2.4340402395048404
   qp-asymmetry: 0.22866886710086187
   in-scaling: 295.6539508488627
-  out-scaling: 379.98724077106635
+  out-scaling: 228
   in-offset: 285.2706341467852
-  out-offset: 289.1258344152218
+  out-offset: 366
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
   lambda-cycle-jitter: true
