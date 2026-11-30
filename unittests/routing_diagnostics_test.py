@@ -1,5 +1,7 @@
+import io
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -28,7 +30,9 @@ class TestRoutingDiagnostics(unittest.TestCase):
                 (run / "last.ckpt").touch()
                 (run / "last.pt").touch()
 
+                output = io.StringIO()
                 with (
+                    redirect_stdout(output),
                     patch.object(Path, "cwd", return_value=root),
                     patch("nettest.train.ensure_trainer", return_value=root),
                     patch(
@@ -45,8 +49,19 @@ class TestRoutingDiagnostics(unittest.TestCase):
                         run_step({}, "job", "None")
                 self.assertEqual(convert.call_count, int(outcome is True))
                 artifacts = root / "cidir" / "step_job"
+                artifact_names = {
+                    "routing-settings.json": "routing-settings-job.json",
+                    "routing-history.csv": "routing-history-job.csv",
+                    "final-routing.csv": "final-routing-job.csv",
+                    "routing-profile.txt": "routing-profile-job.txt",
+                }
                 self.assertEqual(
-                    sorted(p.name for p in artifacts.iterdir()), sorted(paths)
+                    sorted(p.name for p in artifacts.iterdir()),
+                    sorted(artifact_names[name] for name in paths),
                 )
                 for name in paths:
-                    self.assertEqual((artifacts / name).read_text(), f"{name} contents")
+                    artifact_name = artifact_names[name]
+                    self.assertEqual(
+                        (artifacts / artifact_name).read_text(), f"{name} contents"
+                    )
+                    self.assertIn(f"/artifacts/raw/step_job/{artifact_name}", output.getvalue())
