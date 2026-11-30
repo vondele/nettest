@@ -1,4 +1,4 @@
-# MOE11 Soft4 run with 50- and 200-epoch checkpoints.
+# MOE11 controller diagnostic with 50- and 200-epoch checkpoints.
 # Trainer base 3f95157e4f2009dcb49facdbcc9e5945142f685e
 # Engine base 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
 # Nettest base 3d0c03966d196f14765a2086899f076ff74d250b
@@ -91,12 +91,15 @@ common_run_options: &common_run_options
   <<: *model_config
   moe11-candidates: 4
   moe11-alpha: 1.4
-  moe11-z-loss-weight: 0.0001
+  moe11-z-loss-weight: 0.0002
   moe11-temperature: 0.75
   moe11-exploration: 0.0
   moe11-balance: true
   moe11-bias-span: 0.0
   moe11-dispatch: batch
+  moe11-balance-source: batch
+  moe11-bias-decay: 0.998
+  moe11-soft-bias: persistent
   matmul-precision: &moe11_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
@@ -141,7 +144,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: f7dea0cb20a8bab6a9e12e5715e596b75f658857
+  sha: 6fb18d571fc271251f1e9fa4f605412bd65c29e1
 
 reference_code: &reference_code
   owner: TonyCongqianWang
