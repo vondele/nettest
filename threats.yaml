@@ -105,10 +105,10 @@ common_run_options: &common_run_options
   ply-y4: 0.80
   pow-exp: 2.4340402395048404
   qp-asymmetry: 0.22866886710086187
-  in-scaling: 295.6539508488627
-  out-scaling: 228
-  in-offset: 285.2706341467852
-  out-offset: 366
+  in-scaling: 253
+  out-scaling: 202
+  in-offset: 243
+  out-offset: 315
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
   lambda-cycle-jitter: true
@@ -132,13 +132,13 @@ trainer: &trainer
   sha: 6e528f568ed33409bd0711c2008ffe2fc9ae856b
 
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: def601cc156f7d41f9ddea76d74515eddf232aaf
+  owner: Disservin
+  sha: d17229d2dddcdd6ba2161fc37048bb825949a83d
   target: build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: def601cc156f7d41f9ddea76d74515eddf232aaf
+  sha: 88337401b7a4d5724611cd1ac32bdacf9e778ebd
   target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
