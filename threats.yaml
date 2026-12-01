@@ -160,7 +160,7 @@ common_run_resume_ckpt: &common_run_resume_ckpt
   <<: *common_run_resume_model
   resume: previous_checkpoint
 
-# ----------------------------------------------------------
+# -----------------------------------------------------------
 
 testing:
   crosscheck:
