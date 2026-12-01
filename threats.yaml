@@ -90,7 +90,7 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe11-candidates: 4
-  moe11-alpha: 1.4
+  moe11-alpha: 1.8
   moe11-z-loss-weight: 0.0002
   moe11-temperature: 0.75
   moe11-exploration: 0.0
@@ -144,7 +144,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: e645817fc7b0986a6f1a3577893c664e90317892
+  sha: e9d2f8648fe75011ca2e7a6c625e078d896a794d
 
 reference_code: &reference_code
   owner: TonyCongqianWang
