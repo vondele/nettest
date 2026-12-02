@@ -220,3 +220,18 @@ training:
         <<: *moe11_run
         resume: previous_checkpoint
         max_epochs: 200
+    # Continue the cached epoch-200 checkpoint with the evaluator frozen.
+    - <<: *common_step
+      trainer:
+        <<: *trainer
+        sha: 6fa3803f24a919d696c44c45357f17436926284c
+      run:
+        <<: *moe11_run
+        resume: previous_checkpoint
+        max_epochs: 210
+        other_options:
+          <<: [*training_length_options, *common_run_options]
+          fake-quant-warmup-steps: 255400
+          init-seed: 1
+          moe11-router-only: true
+          check-val-every-n-epoch: 5
