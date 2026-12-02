@@ -141,6 +141,28 @@ single training runs are hard-coded to run for 12h at most, to be compatible wit
 and remote execution, and repetitions ensure that max_epochs are nevertheless
 reached.
 
+### Matching the trainer runtime across a step
+
+For a trainer that supports `--device` and `--matmul-precision` in both
+`serialize.py` and `cross_check_eval.py`, a recipe step can opt into a shared
+conversion and cross-check runtime and use the same precision in training.
+
+```yaml
+run:
+  other_options:
+    matmul-precision: high
+convert:
+  runtime:
+    device: cuda:0
+    matmul-precision: high
+```
+
+Device indices are logical. For example, with `train.devices` set to `"2"`
+in the execution environment, `cuda:0` addresses that GPU for export, optional
+feature-transformer optimization, and the trainer side of the cross-check.
+With several visible GPUs, `cuda:0` matches the first training rank. Nettest
+records the conversion settings in `final.yaml` for the cross-check to reuse.
+
 ### External Tools and Data
 
 The pipeline requires three main tools and can the recipes will specify which
