@@ -65,6 +65,8 @@ model_config: &model_config
   l1: 1024
   l2: 32
   residual-width: 16
+  residual-depth: 6
+  residual-grouped-mm: true
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
@@ -130,16 +132,16 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 802c2a7eaf4c03321035cd1797807ccd03b9d2f7
+  sha: 96830550a0f25486a7a72e968b3adcf096f7e8ec
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: 6808f7816c2a8299804e38aabcb023421e681213
+  sha: 96b1f64ec4b4bf725e6e5443fe99d14bac003f81
   target: build
 
 testing_code: &testing_code
   owner: TonyCongqianWang
-  sha: 53fadecac9924f9df2e92f8ff58bc1805bb6f15e
+  sha: ca7ecd23de11e543935560188867e05c90da9919
   target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
