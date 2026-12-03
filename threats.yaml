@@ -90,17 +90,15 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe11-candidates: 4
-  moe11-alpha: 1.8
+  moe11-alpha: 3.6
   moe11-z-loss-weight: 0.0002
   moe11-temperature: 0.75
   moe11-exploration: 0.0
   moe11-balance: true
   moe11-bias-span: 0.0
   moe11-dispatch: batch
-  moe11-balance-source: batch
   moe11-bias-decay: 0.98
   moe11-bias-update-rate: 0.05
-  moe11-soft-bias: persistent
   matmul-precision: &moe11_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
@@ -145,7 +143,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 8a01eae96b11f62c6624c53820c72d8de550bfea
+  sha: 7e7be181c6b1accf7bfb1cd44761985234055d03
 
 reference_code: &reference_code
   owner: TonyCongqianWang
