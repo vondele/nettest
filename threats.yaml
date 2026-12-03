@@ -1,3 +1,7 @@
+# MOE11 controller diagnostic with 50- and 200-epoch checkpoints.
+# Trainer base 3f95157e4f2009dcb49facdbcc9e5945142f685e
+# Engine base 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+# Nettest base 3d0c03966d196f14765a2086899f076ff74d250b
 training_binpacks: &training_binpacks
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
@@ -64,10 +68,9 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
-  ls-keys: "piececount:queen:pawnhalf:manyoffi"
-  ls-factors: "piececount+queen:pawnhalf:manyoffi"
-  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
-  ls-remap-min: 50
+  moe11: true
+  moe11-score-range: 0.0
+  ls-factors: ""
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -86,10 +89,21 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
+  moe11-candidates: 4
+  moe11-alpha: 3.6
+  moe11-z-loss-weight: 0.0002
+  moe11-temperature: 0.75
+  moe11-exploration: 0.0
+  moe11-balance: true
+  moe11-bias-span: 0.0
+  moe11-dispatch: batch
+  moe11-bias-decay: 0.98
+  moe11-bias-update-rate: 0.05
+  matmul-precision: &moe11_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
   early-fen-skipping: 18
-  soft-early-fen_skipping: 32
+  soft-early-fen-skipping: 32
   pc-y0: -0.20
   pc-y1: 0.45
   pc-y2: 1.0
@@ -106,9 +120,9 @@ common_run_options: &common_run_options
   pow-exp: 2.4340402395048404
   qp-asymmetry: 0.22866886710086187
   in-scaling: 295.6539508488627
-  out-scaling: 228
+  out-scaling: 379.98724077106635
   in-offset: 285.2706341467852
-  out-offset: 366
+  out-offset: 289.1258344152218
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
   lambda-cycle-jitter: true
@@ -128,36 +142,32 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: 7e7be181c6b1accf7bfb1cd44761985234055d03
 
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  owner: TonyCongqianWang
+  sha: 6808f7816c2a8299804e38aabcb023421e681213
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  owner: TonyCongqianWang
+  sha: a31025f1aa91bf0516efa323b42e56280e0ff6f7
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
+  routing_diagnostics: true
+  runtime:
+    device: cuda:0
+    matmul-precision: *moe11_precision
 
 common_step: &common_step
   convert: *common_convert
   trainer: *trainer
-
-common_run_resume_model: &common_run_resume_model
-  repetitions: 1
-  resume: previous_model
-
-common_run_resume_ckpt: &common_run_resume_ckpt
-  <<: *common_run_resume_model
-  resume: previous_checkpoint
 
 # ----------------------------------------------------------
 
@@ -173,45 +183,39 @@ testing:
       sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
     options:
       hash: 16
-      max_rounds: 60000
+      max_rounds: 30000
       tc: 10+0.1
     sprt:
-      nElo_interval_midpoint: -0.25
+      nElo_interval_midpoint: -0.0
       nElo_interval_width: 2
 
   reference:
     code: *reference_code
-  steps: last
+  steps: all
   testing:
     code: *testing_code
 
 training_length_options: &training_length_options
-  one-cycle-steps: 4915200
-  lambda-schedule-steps: 4593750
+  one-cycle-steps: 5108000
+  lambda-schedule-steps: 5052000
   lr: "0.4e-3"
 
 training:
   steps:
-    # Pretraining
+    # First 50 epochs of the full recipe
     - <<: *common_step
-      run:
+      run: &moe11_run
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 560
+        max_epochs: 50
         network-save-period: 0
-        repetitions: 3
+        repetitions: 1
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
-
-    # Finetuning
     - <<: *common_step
-      trainer: *trainer
       run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 600
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
+        <<: *moe11_run
+        resume: previous_checkpoint
+        max_epochs: 200
