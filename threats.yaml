@@ -143,7 +143,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 7e7be181c6b1accf7bfb1cd44761985234055d03
+  sha: 3e0aaa00e7d0cdc3b90100f16b9b00e8f3f6fb22
 
 reference_code: &reference_code
   owner: TonyCongqianWang
@@ -152,7 +152,7 @@ reference_code: &reference_code
 
 testing_code: &testing_code
   owner: TonyCongqianWang
-  sha: a31025f1aa91bf0516efa323b42e56280e0ff6f7
+  sha: 28d9e00032343164eb189d79a1b3e7a6ac6aaf96
   target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
