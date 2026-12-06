@@ -90,8 +90,8 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe11-candidates: 4
-  moe11-alpha: 3.6
-  moe11-z-loss-weight: 0.0002
+  moe11-alpha: 6.0
+  moe11-z-loss-weight: 0.0003
   moe11-temperature: 0.75
   moe11-exploration: 0.0
   moe11-balance: true
