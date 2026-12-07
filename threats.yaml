@@ -80,6 +80,7 @@ checkpoint2nnue_options: &checkpoint2nnue_options
   compression: none
 
 common_run_options: &common_run_options
+  matmul-precision: &matmul_precision high
   optimizer-name: adamw
   epoch-size: 1073741824
   validation-size: 268435456
@@ -128,8 +129,8 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: 6a397122db92a6f292873e20f8745a56f8d789ca
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -146,6 +147,9 @@ common_convert: &common_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
+  runtime:
+    device: cuda:0
+    matmul-precision: *matmul_precision
 
 common_step: &common_step
   convert: *common_convert
