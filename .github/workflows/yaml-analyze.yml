@@ -1,24 +1,30 @@
-name: Comment YAML Diff Links
+name: Analyze YAML changes
+
+# Unprivileged half of the yaml-diff split. Runs on plain `pull_request`,
+# which gives fork PRs a read-only GITHUB_TOKEN and withholds all secrets.
+# All untrusted work (reading PR yaml, cloning the trainer repos the PR
+# references, running their serialize.py) happens here, where a compromised
+# trainer can at worst waste compute. The results are handed to the
+# privileged "Comment yaml diff links" workflow (workflow_run) as an
+# artifact, and never as code.
 
 on:
-  pull_request_target:
+  pull_request:
     paths:
       - "*.yaml"
       - "*.yml"
     types: [opened, synchronize]
 
 jobs:
-  comment-diff-links:
+  analyze:
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
+    permissions: {}
     steps:
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-          allow-unsafe-pr-checkout: true
 
       - name: Setup Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -71,31 +77,31 @@ jobs:
                   old_content = yaml.safe_load(old_result.stdout) if old_result.returncode == 0 else {}
               except:
                   old_content = {}
-              
+
               # Get new content
               try:
                   with open(file, 'r') as f:
                       new_content = yaml.safe_load(f)
               except:
                   new_content = {}
-              
+
               # Extract trainers from training steps
               old_steps = old_content.get('training', {}).get('steps', []) if old_content else []
               new_steps = new_content.get('training', {}).get('steps', []) if new_content else []
-              
+
               # Compare trainers for each step
               max_steps = max(len(old_steps), len(new_steps))
               for i in range(max_steps):
                   old_step = old_steps[i] if i < len(old_steps) else {}
                   new_step = new_steps[i] if i < len(new_steps) else {}
-                  
+
                   old_trainer = old_step.get('trainer', {})
                   new_trainer = new_step.get('trainer', {})
-                  
+
                   old_sha = old_trainer.get('sha', '')
                   new_sha = new_trainer.get('sha', '')
                   new_owner = new_trainer.get('owner', 'official-stockfish')
-                  
+
                   add_repo_ref(new_owner, 'nnue-pytorch', new_sha, file)
 
                   if new_sha and old_sha != new_sha:
@@ -131,7 +137,7 @@ jobs:
                           'repo': 'nnue-pytorch',
                           'is_new': True
                       })
-              
+
               # Extract Stockfish reference/testing
               old_testing = old_content.get('testing', {}) if old_content else {}
               new_testing = new_content.get('testing', {}) if new_content else {}
@@ -139,11 +145,11 @@ jobs:
               # Crosscheck trainer
               new_crosscheck_trainer = new_testing.get('crosscheck', {}).get('trainer', {}) if new_testing else {}
               add_repo_ref(new_crosscheck_trainer.get('owner', 'official-stockfish'), 'nnue-pytorch', new_crosscheck_trainer.get('sha', ''), file)
-               
+
               # Reference
               old_ref = old_testing.get('reference', {}).get('code', {}) if old_testing else {}
               new_ref = new_testing.get('reference', {}).get('code', {}) if new_testing else {}
-              
+
               add_repo_ref(new_ref.get('owner', 'official-stockfish'), 'Stockfish', new_ref.get('sha', ''), file)
 
               if new_ref.get('sha') and old_ref.get('sha') != new_ref.get('sha'):
@@ -155,11 +161,11 @@ jobs:
                       'owner': new_ref.get('owner', 'official-stockfish'),
                       'repo': 'Stockfish'
                   })
-              
+
               # Testing
               old_test = old_testing.get('testing', {}).get('code', {}) if old_testing else {}
               new_test = new_testing.get('testing', {}).get('code', {}) if new_testing else {}
-              
+
               add_repo_ref(new_test.get('owner', 'official-stockfish'), 'Stockfish', new_test.get('sha', ''), file)
 
               if new_test.get('sha') and old_test.get('sha') != new_test.get('sha'):
@@ -309,116 +315,32 @@ jobs:
               f.write(f"nnue_sizes<<EOF\n{json.dumps(results)}\nEOF\n")
           EOF
 
-      - name: Comment PR with diff links
-        if: steps.changed-files.outputs.changed_files != ''
-        uses: actions/github-script@v7
+      - name: Assemble analysis results
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ steps.changed-files.outputs.changed_files }}
+          TRAINER_CHANGES: ${{ steps.changed-files.outputs.trainer_changes }}
+          STOCKFISH_CHANGES: ${{ steps.changed-files.outputs.stockfish_changes }}
+          NNUE_SIZES: ${{ steps.estimate-sizes.outputs.nnue_sizes }}
+        shell: python
+        run: |
+          import json
+          import os
+
+          results = {
+              "pr_number": int(os.environ["PR_NUMBER"]),
+              "changed_files": os.environ["CHANGED_FILES"].split(),
+              "trainer_changes": json.loads(os.environ["TRAINER_CHANGES"] or "[]"),
+              "stockfish_changes": json.loads(os.environ["STOCKFISH_CHANGES"] or "[]"),
+              "nnue_sizes": json.loads(os.environ["NNUE_SIZES"] or "[]"),
+          }
+
+          os.makedirs("analysis-results", exist_ok=True)
+          with open("analysis-results/results.json", "w") as f:
+              json.dump(results, f)
+
+      - name: Upload analysis results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const repoDefaults = new Map();
-
-            // Defensive parsing: a malformed output must degrade gracefully,
-            // not crash the whole comment step.
-            function safeParse(name, raw) {
-              try {
-                return JSON.parse(raw || '[]');
-              } catch (e) {
-                core.warning(`Malformed ${name} output (${e.message}); falling back to []. Raw: ${raw}`);
-                return [];
-              }
-            }
-
-            const trainerChanges = safeParse('trainer_changes', `${{ steps.changed-files.outputs.trainer_changes }}`);
-            const stockfishChanges = safeParse('stockfish_changes', `${{ steps.changed-files.outputs.stockfish_changes }}`);
-            const nnueSizes = safeParse('nnue_sizes', `${{ steps.estimate-sizes.outputs.nnue_sizes }}`);
-
-            if (trainerChanges.length === 0 && stockfishChanges.length === 0) return;
-
-            async function getDefaultBranch(owner, repo) {
-              const key = `${owner}/${repo}`;
-              if (!repoDefaults.has(key)) {
-                const { data } = await github.rest.repos.get({ owner, repo });
-                repoDefaults.set(key, data.default_branch);
-              }
-              return repoDefaults.get(key);
-            }
-
-            async function buildMainCompare(owner, repo, sha) {
-              const defaultBranch = await getDefaultBranch(owner, repo);
-              return `[vs ${defaultBranch}](https://github.com/${owner}/${repo}/compare/${defaultBranch}...${sha})`;
-            }
-
-            let body = '';
-
-            // .nnue size check (concise, green or red, both mention the sizes)
-            if (nnueSizes.length > 0) {
-              body += '### 📦 .nnue Size\n';
-              for (const size of nnueSizes) {
-                const limitBytes = 200 * 2**20;
-                const mib = (x) => (x / 2**20).toFixed(1);
-                if (size.error) {
-                  core.warning(`Estimator failed for ${size.file} (step ${size.step}): ${size.error}`);
-                  body += `- ⚠️ ${size.file} (step ${size.step}): estimate unavailable (see action log)\n`;
-                } else if (size.head > limitBytes) {
-                  body += `- ❌ ${size.file} (step ${size.step}): ${mib(size.base)} MiB (master) → ${mib(size.head)} MiB (new) — exceeds the 200 MiB limit\n`;
-                } else {
-                  body += `- ✅ ${size.file} (step ${size.step}): ${mib(size.base)} MiB (master) → ${mib(size.head)} MiB (new)\n`;
-                }
-              }
-              body += '\n';
-            }
-
-            if (trainerChanges.length > 0) {
-              body += '### 🧠 Trainer Changes (nnue-pytorch)\n';
-              for (const change of trainerChanges) {
-                const stepLabel = change.step ? `Step ${change.step}` : 'Trainer';
-                const mainCompare = await buildMainCompare(change.owner, change.repo, change.new_sha);
-                if (change.old_sha) {
-                  body += `- **${change.file}** (${stepLabel}): [${change.old_sha.substring(0, 7)}...${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/compare/${change.old_sha}...${change.new_sha}) (${mainCompare})\n`;
-                } else {
-                   body += `- **${change.file}** (${stepLabel}): New trainer [${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/commit/${change.new_sha}) (${mainCompare})\n`;
-                }
-              }
-              body += '\n';
-            }
-
-            if (stockfishChanges.length > 0) {
-              body += '### ♟️ Stockfish Changes\n';
-              for (const change of stockfishChanges) {
-                const typeLabel = change.type.charAt(0).toUpperCase() + change.type.slice(1);
-                const mainCompare = await buildMainCompare(change.owner, change.repo, change.new_sha);
-                if (change.old_sha) {
-                  body += `- **${change.file}** (${typeLabel}): [${change.old_sha.substring(0, 7)}...${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/compare/${change.old_sha}...${change.new_sha}) (${mainCompare})\n`;
-                } else {
-                  body += `- **${change.file}** (${typeLabel}): New [${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/commit/${change.new_sha}) (${mainCompare})\n`;
-                }
-              }
-            }
-
-            const { data: comments } = await github.rest.issues.listComments({
-              owner,
-              repo,
-              issue_number: context.issue.number
-            });
-
-            const existingComment = comments.find(c =>
-              c.user.login === 'github-actions[bot]' &&
-              (c.body.includes('🧠 Trainer Changes') || c.body.includes('♟️ Stockfish Changes'))
-            );
-
-            if (existingComment) {
-              await github.rest.issues.updateComment({
-                owner,
-                repo,
-                comment_id: existingComment.id,
-                body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: context.issue.number,
-                body
-              });
-            }
+          name: yaml-analysis
+          path: analysis-results/results.json

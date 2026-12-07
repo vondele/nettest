@@ -1,0 +1,165 @@
+name: Comment yaml diff links
+
+# Privileged half of the yaml-diff split. Triggered by workflow_run when
+# the unprivileged "Analyze YAML changes" workflow completes, this runs
+# the workflow file from the default branch (PR authors cannot modify it)
+# with a token that can write pull requests. It downloads the analysis
+# artifact and treats it purely as data: strings are escaped and rendered
+# into the PR comment. It never checks out PR code and never executes
+# trainer code.
+
+on:
+  workflow_run:
+    workflows: [Analyze YAML changes]
+    types: [completed]
+
+jobs:
+  comment-diff-links:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Download analysis results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: yaml-analysis
+          path: analysis-results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Extract analysis results
+        id: results
+        shell: python
+        env:
+          RESULTS_FILE: analysis-results/results.json
+        run: |
+          import json
+          import os
+
+          with open(os.environ['RESULTS_FILE']) as f:
+              data = json.load(f)
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"pr_number={data['pr_number']}\n")
+              f.write(f"changed_files<<EOF\n{' '.join(data['changed_files'])}\nEOF\n")
+              f.write(f"trainer_changes<<EOF\n{json.dumps(data['trainer_changes'])}\nEOF\n")
+              f.write(f"stockfish_changes<<EOF\n{json.dumps(data['stockfish_changes'])}\nEOF\n")
+              f.write(f"nnue_sizes<<EOF\n{json.dumps(data['nnue_sizes'])}\nEOF\n")
+
+      - name: Comment PR with diff links
+        if: steps.results.outputs.changed_files != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const repoDefaults = new Map();
+
+            // Defensive parsing: a malformed output must degrade gracefully,
+            // not crash the whole comment step.
+            function safeparse(name, raw) {
+              try {
+                return JSON.parse(raw || '[]');
+              } catch (e) {
+                core.warning(`Malformed ${name} output (${e.message}); falling back to []. Raw: ${raw}`);
+                return [];
+              }
+            }
+
+            const pullNumber = Number('${{ steps.results.outputs.pr_number }}');
+
+            const trainerChanges = safeparse('trainer_changes', `${{ steps.results.outputs.trainer_changes }}`);
+            const stockfishChanges = safeparse('stockfish_changes', `${{ steps.results.outputs.stockfish_changes }}`);
+            const nnueSizes = safeparse('nnue_sizes', `${{ steps.results.outputs.nnue_sizes }}`);
+
+            if (trainerChanges.length === 0 && stockfishChanges.length === 0) return;
+
+            async function getDefaultBranch(owner, repo) {
+              const key = `${owner}/${repo}`;
+              if (!repoDefaults.has(key)) {
+                const { data } = await github.rest.repos.get({ owner, repo });
+                repoDefaults.set(key, data.default_branch);
+              }
+              return repoDefaults.get(key);
+            }
+
+            async function buildMainCompare(owner, repo, sha) {
+              const defaultBranch = await getDefaultBranch(owner, repo);
+              return `[vs ${defaultBranch}](https://github.com/${owner}/${repo}/compare/${defaultBranch}...${sha})`;
+            }
+
+            let body = '';
+
+            // .nnue size check (concise, green or red, both mention the sizes)
+            if (nnueSizes.length > 0) {
+              body += '### 📦 .nnue Size\n';
+              for (const size of nnueSizes) {
+                const limitBytes = 200 * 2**20;
+                const mib = (x) => (x / 2**20).toFixed(1);
+                if (size.error) {
+                  core.warning(`Estimator failed for ${size.file} (step ${size.step}): ${size.error}`);
+                  body += `- ⚠️ ${size.file} (step ${size.step}): estimate unavailable (see action log)\n`;
+                } else if (size.head > limitBytes) {
+                  body += `- ❌ ${size.file} (step ${size.step}): ${mib(size.base)} MiB (master) → ${mib(size.head)} MiB (new) — exceeds the 200 MiB limit\n`;
+                } else {
+                  body += `- ✅ ${size.file} (step ${size.step}): ${mib(size.base)} MiB (master) → ${mib(size.head)} MiB (new)\n`;
+                }
+              }
+              body += '\n';
+            }
+
+            if (trainerChanges.length > 0) {
+              body += '### 🧠 Trainer Changes (nnue-pytorch)\n';
+              for (const change of trainerChanges) {
+                const stepLabel = change.step ? `Step ${change.step}` : 'Trainer';
+                const mainCompare = await buildMainCompare(change.owner, change.repo, change.new_sha);
+                if (change.old_sha) {
+                  body += `- **${change.file}** (${stepLabel}): [${change.old_sha.substring(0, 7)}...${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/compare/${change.old_sha}...${change.new_sha}) (${mainCompare})\n`;
+                } else {
+                   body += `- **${change.file}** (${stepLabel}): New trainer [${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/commit/${change.new_sha}) (${mainCompare})\n`;
+                }
+              }
+              body += '\n';
+            }
+
+            if (stockfishChanges.length > 0) {
+              body += '### ♟️ Stockfish Changes\n';
+              for (const change of stockfishChanges) {
+                const typeLabel = change.type.charAt(0).toUpperCase() + change.type.slice(1);
+                const mainCompare = await buildMainCompare(change.owner, change.repo, change.new_sha);
+                if (change.old_sha) {
+                  body += `- **${change.file}** (${typeLabel}): [${change.old_sha.substring(0, 7)}...${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/compare/${change.old_sha}...${change.new_sha}) (${mainCompare})\n`;
+                } else {
+                  body += `- **${change.file}** (${typeLabel}): New [${change.new_sha.substring(0, 7)}](https://github.com/${change.owner}/${change.repo}/commit/${change.new_sha}) (${mainCompare})\n`;
+                }
+              }
+            }
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: pullNumber
+            });
+
+            const existingComment = comments.find(c =>
+              c.user.login === 'github-actions[bot]' &&
+              (c.body.includes('🧠 Trainer Changes') || c.body.includes('♟️ Stockfish Changes'))
+            );
+
+            if (existingComment) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existingComment.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pullNumber,
+                body
+              });
+            }
