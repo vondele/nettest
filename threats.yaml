@@ -68,6 +68,7 @@ model_config: &model_config
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
+  ft-hier-factors: true
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -123,7 +124,8 @@ common_run_options: &common_run_options
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
   ft-bucket-lr-mult: 0.25
-  threat-lr-mult: 0.5
+  threat-lr-mult: 0.32
+  hier-virtual-lr-mult: 0.15
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
@@ -132,7 +134,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: eafe8c3967a1da0c2b8239f764d7dd56d54b83d2
+  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
 
 reference_code: &reference_code
   owner: official-stockfish
