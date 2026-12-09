@@ -126,6 +126,7 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
+  residual-blocks: 2
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
@@ -190,18 +191,18 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: d21f2c627486ebdbd5d542c9d5d2daf1064ab7dd
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  sha: feb944e2d7a5549e46a7fa741422e2729b4be706
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
-  target: profile-build
+  owner: TonyCongqianWang
+  sha: 3ac332bb35ac0f7a9e15375e54e14e159f82bb12
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
