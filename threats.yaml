@@ -148,7 +148,9 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe-candidates: 4
-  moe-alpha: 8.0
+  moe-alpha: 0.002
+  moe-kl-tau: 0.002
+  moe-kl-smoothing: 0.05
   moe-z-loss-weight: 0.0003
   moe-temperature: 0.90
   moe-exploration: 0.0
@@ -202,7 +204,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: cd560578bd56aa1559617b784caf85986f4c6007
+  sha: 4e2ee7c417d850717b39cb6812335145160062aa
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -269,43 +271,15 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Pretraining
+    # Fresh 100-epoch routing diagnostic
     - <<: *common_step
       run:
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 560
+        max_epochs: 100
         network-save-period: 0
-        repetitions: 3
+        repetitions: 1
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
-
-    # Finetuning
-    - <<: *common_step
-      trainer: *trainer
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 600
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-
-    # BT6 fine-tune
-    - <<: *common_step
-      trainer: *trainer
-      run:
-        <<: *common_run_resume_model
-        binpacks: *finetune_binpacks
-        max_epochs: 10
-        network-save-period: 0
-        other_options:
-          <<: *common_run_options
-          batch-size: 65536
-          lr: "1e-5"
-          one-cycle-steps: 163840
-          lambda-schedule-steps: 163840
-          out-offset: 289.1258344152218
-          out-scaling: 379.98724077106635
