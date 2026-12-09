@@ -173,6 +173,9 @@ common_run_options: &common_run_options
   out-offset: 366
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
+  lr-schedule: wsd
+  wsd-decay-pct: 0.45
+  dense-weight-decay: 0.02
   lambda-cycle-jitter: true
   jitter-lambda-sample: 0.0035
   jitter-lambda-batch: 0.0070
@@ -190,8 +193,8 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: xu-shawn
+  sha: eafe8c3967a1da0c2b8239f764d7dd56d54b83d2
 
 reference_code: &reference_code
   owner: official-stockfish
