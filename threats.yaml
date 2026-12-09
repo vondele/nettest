@@ -148,11 +148,12 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe-candidates: 4
-  moe-alpha: 6.0
+  moe-alpha: 8.0
   moe-z-loss-weight: 0.0003
-  moe-temperature: 0.75
+  moe-temperature: 0.90
   moe-exploration: 0.0
   moe-balance: true
+  moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
   moe-bias-decay: 0.98
@@ -201,7 +202,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: bb976338880d520b06eecb4d43f12d82b11a3c98
+  sha: cd560578bd56aa1559617b784caf85986f4c6007
 
 reference_code: &reference_code
   owner: official-stockfish
