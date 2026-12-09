@@ -124,7 +124,7 @@ finetune_binpacks: &finetune_binpacks
 
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
-  l1: 1024
+  l1: 1536
   l2: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
@@ -171,6 +171,8 @@ common_run_options: &common_run_options
   out-scaling: 228
   in-offset: 285.2706341467852
   out-offset: 366
+  ft-l0-a: 88.722839111672997
+  ft-l0-weight: 0.000001
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
   lambda-cycle-jitter: true
@@ -190,17 +192,17 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: MinetaS
+  sha: 43cbc5c87df617a66d79b9dab766651e642998a6
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  sha: 96b1f64ec4b4bf725e6e5443fe99d14bac003f81
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  owner: MinetaS
+  sha: 37eac7884a930e6641d9eab4f09d48b311116586
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
