@@ -149,7 +149,7 @@ common_run_options: &common_run_options
   <<: *model_config
   moe-candidates: 4
   moe-alpha: 0.002
-  moe-kl-tau: 0.002
+  moe-kl-tau: 0.001
   moe-kl-smoothing: 0.05
   moe-z-loss-weight: 0.0003
   moe-temperature: 0.90
@@ -271,12 +271,12 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Fresh 100-epoch routing diagnostic
+    # Fresh 50-epoch routing diagnostic
     - <<: *common_step
       run:
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 100
+        max_epochs: 50
         network-save-period: 0
         repetitions: 1
         other_options:
