@@ -126,10 +126,9 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
-  ls-keys: "piececount:queen:pawnhalf:manyoffi"
-  ls-factors: "piececount+queen:pawnhalf:manyoffi"
-  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
-  ls-remap-min: 50
+  moe: true
+  moe-score-range: 0.0
+  ls-factors: ""
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -148,6 +147,18 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
+  moe-candidates: 4
+  moe-alpha: 8.0
+  moe-z-loss-weight: 0.0003
+  moe-temperature: 0.90
+  moe-exploration: 0.0
+  moe-balance: true
+  moe-balance-power: -0.70
+  moe-bias-span: 0.0
+  moe-dispatch: batch
+  moe-bias-decay: 0.98
+  moe-bias-update-rate: 0.05
+  matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
   early-fen-skipping: 18
@@ -190,17 +201,17 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: cd560578bd56aa1559617b784caf85986f4c6007
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  sha: feb944e2d7a5549e46a7fa741422e2729b4be706
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  owner: TonyCongqianWang
+  sha: e5bc098f3667157756101708625517bb586a6c66
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -208,6 +219,10 @@ common_convert: &common_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
+  routing_diagnostics: true
+  runtime:
+    device: cuda:0
+    matmul-precision: *moe_precision
 
 common_step: &common_step
   convert: *common_convert
@@ -234,11 +249,12 @@ testing:
       owner: Disservin
       sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
     options:
+      nodes: 60000
       hash: 16
       max_rounds: 60000
       tc: 10+0.1
     sprt:
-      nElo_interval_midpoint: -0.25
+      nElo_interval_midpoint: 1.25
       nElo_interval_width: 2
 
   reference:
