@@ -126,10 +126,9 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
-  ls-keys: "piececount:queen:pawnhalf:manyoffi"
-  ls-factors: "piececount+queen:pawnhalf:manyoffi"
-  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
-  ls-remap-min: 50
+  moe: true
+  moe-score-range: 0.0
+  ls-factors: ""
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -148,6 +147,23 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
+  moe-candidates: 4
+  moe-alpha: 8.0
+  moe-margin-weight: 0.0003
+  moe-margin-max-amplification: 100.0
+  moe-margin-probability-scale: 0.014
+  moe-margin: 0.35
+  moe-margin-gain-scale: 0.002
+  moe-z-loss-weight: 0.0003
+  moe-temperature: 0.75
+  moe-exploration: 0.0
+  moe-balance: true
+  moe-balance-power: -0.70
+  moe-bias-span: 0.0
+  moe-dispatch: batch
+  moe-bias-decay: 0.98
+  moe-bias-update-rate: 0.05
+  matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
   early-fen-skipping: 18
@@ -190,17 +206,17 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 3f95157e4f2009dcb49facdbcc9e5945142f685e
+  owner: TonyCongqianWang
+  sha: a35660a12da348c95d4cffb594aa14142a3d40e1
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  sha: feb944e2d7a5549e46a7fa741422e2729b4be706
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 7a41728ab05c68e2d3028813ed0d5e2c027fa9d6
+  owner: TonyCongqianWang
+  sha: e5bc098f3667157756101708625517bb586a6c66
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -208,6 +224,10 @@ common_convert: &common_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
+  routing_diagnostics: true
+  runtime:
+    device: cuda:0
+    matmul-precision: *moe_precision
 
 common_step: &common_step
   convert: *common_convert
@@ -254,43 +274,15 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Pretraining
+    # Fresh 50-epoch routing diagnostic
     - <<: *common_step
       run:
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 560
+        max_epochs: 50
         network-save-period: 0
-        repetitions: 3
+        repetitions: 1
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
-
-    # Finetuning
-    - <<: *common_step
-      trainer: *trainer
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 600
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-
-    # BT6 fine-tune
-    - <<: *common_step
-      trainer: *trainer
-      run:
-        <<: *common_run_resume_model
-        binpacks: *finetune_binpacks
-        max_epochs: 10
-        network-save-period: 0
-        other_options:
-          <<: *common_run_options
-          batch-size: 65536
-          lr: "1e-5"
-          one-cycle-steps: 163840
-          lambda-schedule-steps: 163840
-          out-offset: 289.1258344152218
-          out-scaling: 379.98724077106635
