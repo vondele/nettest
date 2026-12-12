@@ -129,6 +129,7 @@ model_config: &model_config
   moe: true
   moe-score-range: 0.0
   ls-factors: ""
+  ls-shared-factorizer: false
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -197,6 +198,8 @@ common_run_options: &common_run_options
   end-lambda: 1.0
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
+  ft-lr-mult: 0.5
+  router-lr-mult: 0.5
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.5
   ft-weight-decay: 0.02
@@ -207,7 +210,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: a35660a12da348c95d4cffb594aa14142a3d40e1
+  sha: 14cf7fb3ff93a069afb7048b3a326c0f0a763db4
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -270,7 +273,7 @@ testing:
 training_length_options: &training_length_options
   one-cycle-steps: 4915200
   lambda-schedule-steps: 4593750
-  lr: "0.4e-3"
+  lr: "0.8e-3"
 
 training:
   steps:
