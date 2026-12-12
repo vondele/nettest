@@ -150,7 +150,8 @@ common_run_options: &common_run_options
   moe-candidates: 4
   moe-alpha: 8.0
   moe-margin-weight: 0.0003
-  moe-margin-max-amplification: 10.0
+  moe-margin-max-amplification: 100.0
+  moe-margin-probability-scale: 0.014
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
   moe-z-loss-weight: 0.0003
@@ -206,7 +207,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 839235ab38fde2c13b8658008f7ed19fc69db789
+  sha: a35660a12da348c95d4cffb594aa14142a3d40e1
 
 reference_code: &reference_code
   owner: official-stockfish
