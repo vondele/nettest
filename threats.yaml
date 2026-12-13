@@ -193,10 +193,12 @@ common_run_options: &common_run_options
   tree-sample-accept: 0.12
   decided-score: 1000
   decided-accept: 0.3
+  score-change-threshold: 35
+  score-change-weight: 1.1
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  owner: cj5716
+  sha: c29f4120c15733b9bc4e727ca207a486b7e9282a
 
 reference_code: &reference_code
   owner: official-stockfish
