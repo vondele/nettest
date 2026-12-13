@@ -200,13 +200,13 @@ trainer: &trainer
   sha: f8fa846a193d1e7ee5fa498619f6274ee08e0ee4
 
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: 6a2b85a71ed7c7741a5a710f6160383cd3a40039
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: 6a2b85a71ed7c7741a5a710f6160383cd3a40039
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
