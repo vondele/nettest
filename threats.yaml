@@ -149,14 +149,15 @@ common_run_options: &common_run_options
   batch-size: 131072
   <<: *model_config
   moe-candidates: 4
-  moe-alpha: 8.0
-  moe-margin-weight: 0.0003
+  # The z-loss and recovery coefficients each use a ratio of 3.75e-5 to alpha.
+  moe-alpha: 10.0
+  moe-margin-weight: 0.0003750
   moe-margin-max-amplification: 100.0
   moe-margin-probability-scale: 0.02
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
-  moe-z-loss-weight: 0.00045
-  moe-temperature: 0.65
+  moe-z-loss-weight: 0.0003750
+  moe-temperature: 0.60
   moe-exploration: 0.0
   moe-balance: true
   moe-balance-power: -0.70
@@ -210,7 +211,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 14cf7fb3ff93a069afb7048b3a326c0f0a763db4
+  sha: f1cbd2bd58a38a62e8ad666389de3024bc82a25c
 
 reference_code: &reference_code
   owner: official-stockfish
