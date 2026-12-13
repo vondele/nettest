@@ -198,7 +198,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: cj5716
-  sha: c29f4120c15733b9bc4e727ca207a486b7e9282a
+  sha: 4930697a9bf7d5299ca25c17b0d06c423a18714b
 
 reference_code: &reference_code
   owner: official-stockfish
