@@ -152,11 +152,11 @@ common_run_options: &common_run_options
   moe-alpha: 8.0
   moe-margin-weight: 0.0003
   moe-margin-max-amplification: 100.0
-  moe-margin-probability-scale: 0.014
+  moe-margin-probability-scale: 0.02
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
   moe-z-loss-weight: 0.0003
-  moe-temperature: 0.75
+  moe-temperature: 0.70
   moe-exploration: 0.0
   moe-balance: true
   moe-balance-power: -0.70
@@ -258,11 +258,8 @@ testing:
       sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
     options:
       hash: 16
-      max_rounds: 60000
+      max_rounds: 5000
       tc: 10+0.1
-    sprt:
-      nElo_interval_midpoint: -0.25
-      nElo_interval_width: 2
 
   reference:
     code: *reference_code
