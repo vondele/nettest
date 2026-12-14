@@ -205,7 +205,7 @@ reference_code: &reference_code
 
 testing_code: &testing_code
   owner: TonyCongqianWang
-  sha: 5b02455b84c7e07d993294d48c671ebe2e175edf
+  sha: cd86e092787479a210316f90a2f08989f841281e
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -303,12 +303,10 @@ training:
     # Two linear outputs per stack share the frozen BT6 final features.
     - trainer:
         owner: TonyCongqianWang
-        sha: d54060b2a76fe4a92bb26488357d581459552722
+        sha: 2163ca892155055e3622d084a787510fd52c2809
       convert:
-        binpack: official-stockfish/master-binpacks/fishpack32.binpack
         checkpoint2nnue: *checkpoint2nnue_options
-        potential:
-          count: 1000000
+        potential: true
       run:
         <<: *common_run_resume_model
         binpacks: *finetune_binpacks

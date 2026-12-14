@@ -291,15 +291,12 @@ def run_conversion(environment, current_sha, previous_sha, convert, nnue_pytorch
     execute("Convert to pt", cmd, nnue_pytorch_dir, False)
 
     reference_nnue = None
-    if "potential" in convert:
+    if convert.get("potential"):
         previous_final = Path.cwd() / "scratch" / previous_sha / "final.yaml"
         with previous_final.open() as f:
             previous = yaml.safe_load(f)
         reference_nnue = final_path(previous["std_nnue"], previous_sha)
         nnue = checkpoint.with_suffix(".nnue")
-        devices = environment.get("train", {}).get("devices", "0")
-        device = devices.split(",")[0] or "0"
-        calibration = Path.cwd() / "data" / convert["binpack"]
         cmd = [
             "python",
             "-u",
@@ -307,11 +304,8 @@ def run_conversion(environment, current_sha, previous_sha, convert, nnue_pytorch
             str(model),
             str(reference_nnue),
             str(nnue),
-            f"--data={calibration}",
-            f"--device=cuda:{device}",
         ]
-        cmd += flatten_cmd(convert["potential"])
-        execute("Calibrate and export potential heads", cmd, nnue_pytorch_dir, False)
+        execute("Export potential heads", cmd, nnue_pytorch_dir, False)
     else:
         # run the conversion to nnue, no optimization here
         if "optimize" in convert:
