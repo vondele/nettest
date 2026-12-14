@@ -303,7 +303,7 @@ training:
     # Two linear outputs per stack share the frozen BT6 final features.
     - trainer:
         owner: TonyCongqianWang
-        sha: 2163ca892155055e3622d084a787510fd52c2809
+        sha: 2a928174c951169c6ce1b0deca33bf3e708873ac
       convert:
         checkpoint2nnue: *checkpoint2nnue_options
         potential: true
@@ -315,6 +315,8 @@ training:
         other_options:
           <<: *common_run_options
           potential-heads: true
+          potential-baseline-lr-mult: 10.0
+          potential-mean-penalty: 0.01
           batch-size: 65536
           lr: "1e-4"
           one-cycle-steps: 81920
