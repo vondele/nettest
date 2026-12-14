@@ -18,6 +18,7 @@ from .utils import (
     flatten_cmd,
     github_repo_url,
     reroot_config_paths,
+    reroot_path,
 )
 
 
@@ -267,6 +268,28 @@ def ensure_stockfish(target, test):
                 raise
 
 
+def reference_evalfile(final_config, stockfish_reference, cwd):
+    if "reference_nnue" in final_config:
+        path = reroot_path(final_config["reference_nnue"])
+        if not path.is_file():
+            raise FileNotFoundError(f"Reference NNUE is missing: {path}")
+        return path.name, path
+
+    uci_output = execute(
+        f"Extract EvalFile of Stockfish reference {stockfish_reference}",
+        [f"{stockfish_reference}"],
+        cwd,
+        False,
+        filter_re=r"^(?:(?!EvalFile).)*$",
+        stdin_lines=["uci", "quit"],
+    )
+    for line in uci_output:
+        match = re.search(r"option name EvalFile.*?default\s+(.*)", line, re.IGNORECASE)
+        if match:
+            return match.group(1).strip(), None
+    return None, None
+
+
 def resolve_match(test_config_sha, test, testing_sha, stockfish_reference):
     """
     The directory of the fastchess match for this net, unique to the testing
@@ -281,22 +304,7 @@ def resolve_match(test_config_sha, test, testing_sha, stockfish_reference):
         final_config = yaml.safe_load(f)
     short_nnue = final_config["short_nnue"]
 
-    # extract the reference engine nnue
-    uci_output = execute(
-        f"Extract EvalFile of Stockfish reference {stockfish_reference}",
-        [f"{stockfish_reference}"],
-        Path.cwd(),
-        False,
-        filter_re=r"^(?:(?!EvalFile).)*$",
-        stdin_lines=["uci", "quit"],
-    )
-
-    reference_nnue = None
-    for line in uci_output:
-        match = re.search(r"option name EvalFile.*?Default\s+(.*)", line)
-        if match:
-            reference_nnue = match.group(1).strip()
-            print(f"Reference EvalFile: {reference_nnue}")
+    reference_nnue, _ = reference_evalfile(final_config, stockfish_reference, Path.cwd())
 
     # the match key: unique to the engines, nets and game playing options
     key_data = {
@@ -346,33 +354,21 @@ def run_fastchess(
     std_nnue = final_path(final_config["std_nnue"], testing_sha)
     assert Path(std_nnue).exists(), f"{std_nnue} does not exist"
 
-    # extract the reference engine nnue
-    uci_output = execute(
-        f"Extract EvalFile of Stockfish reference {stockfish_reference}",
-        [f"{stockfish_reference}"],
-        match_dir,
-        False,
-        filter_re=r"^(?:(?!EvalFile).)*$",
-        stdin_lines=["uci", "quit"],
+    reference_nnue, reference_path = reference_evalfile(
+        final_config, stockfish_reference, match_dir
     )
-
-    reference_nnue = None
-    for line in uci_output:
-        match = re.search(r"option name EvalFile.*?default\s+(.*)", line)
-        if match:
-            reference_nnue = match.group(1).strip()
-            print(f"Reference EvalFile: {reference_nnue}")
-
-    # generate bench output
-    execute(
+    reference_setup = (
+        [f"setoption name EvalFile value {reference_path}"] if reference_path else []
+    )
+    reference_bench = execute(
         f"Run bench for Stockfish reference {stockfish_reference} with net {reference_nnue}",
         [f"{stockfish_reference}"],
         match_dir,
         False,
         filter_re=r"^(?!.*Nodes).*$",
-        stdin_lines=["bench", "quit"],
+        stdin_lines=[*reference_setup, "bench", "quit"],
     )
-    execute(
+    testing_bench = execute(
         f"Run bench for Stockfish testing {stockfish_testing} with net {short_nnue}",
         [f"{stockfish_testing}"],
         match_dir,
@@ -380,6 +376,15 @@ def run_fastchess(
         filter_re=r"^(?!.*Nodes).*$",
         stdin_lines=[f"setoption name EvalFile value {std_nnue}", "bench", "quit"],
     )
+    if reference_path:
+        nodes_pattern = r"Nodes searched\s*:\s*(\d+)"
+        reference_nodes = re.findall(nodes_pattern, "\n".join(reference_bench))
+        testing_nodes = re.findall(nodes_pattern, "\n".join(testing_bench))
+        if not reference_nodes or reference_nodes != testing_nodes:
+            raise RuntimeError(
+                f"Expected identical fixed-depth bench nodes, got "
+                f"{reference_nodes} for reference and {testing_nodes} for testing."
+            )
 
     # download book for testing as needed
     book_dir = Path.cwd() / "data"
@@ -509,6 +514,8 @@ def run_fastchess(
 
     # reference engine
     cmd += ["-engine", f"name=reference_{reference_nnue}", f"cmd={stockfish_reference}"]
+    if reference_path:
+        cmd += [f"option.EvalFile={reference_path}"]
 
     if "options" in test["reference"]:
         for option in test["reference"]["options"]:
@@ -654,6 +661,8 @@ def run_matecheck(
         "--epdFile",
         f"{classic_epd}",
     ]
+    if "reference_nnue" in final_config:
+        cmd += ["--evalFile", str(reroot_path(final_config["reference_nnue"]))]
     execute(
         f"Run matecheck on reference engine for {classic_epd.name}",
         cmd,

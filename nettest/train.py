@@ -268,7 +268,7 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
         return False
 
 
-def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
+def run_conversion(environment, current_sha, previous_sha, convert, nnue_pytorch_dir):
     """
     Convert the final checkpoint into a .nnue and a .pt
     """
@@ -290,47 +290,70 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
     execute("Convert to pt", cmd, nnue_pytorch_dir, False)
 
-    # run the conversion to nnue, no optimization here
-    if "optimize" in convert:
-        destination = checkpoint.parent / "nonopt.nnue"
-    else:
-        destination = checkpoint.with_suffix(".nnue")
-
-    cmd = [
-        "python",
-        "-u",
-        "serialize.py",
-        f"{checkpoint}",
-        f"{destination}",
-    ]
-    cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
-    execute("Convert to nnue", cmd, nnue_pytorch_dir, False)
-
-    # optimize as a second step (see https://github.com/official-stockfish/nnue-pytorch/issues/322)
-    if "optimize" in convert:
-        assert "binpack" in convert, "optimize on conversion, requires binpack entry"
-        binpack = Path.cwd() / "data" / convert["binpack"]
-        source = destination
+    reference_nnue = None
+    if "potential" in convert:
+        previous_final = Path.cwd() / "scratch" / previous_sha / "final.yaml"
+        with previous_final.open() as f:
+            previous = yaml.safe_load(f)
+        reference_nnue = final_path(previous["std_nnue"], previous_sha)
         nnue = checkpoint.with_suffix(".nnue")
-        if "train" in environment and "devices" in environment["train"]:
-            device = [
-                int(x) for x in environment["train"]["devices"].rstrip(",").split(",")
-            ][0]
+        devices = environment.get("train", {}).get("devices", "0")
+        device = devices.split(",")[0] or "0"
+        calibration = Path.cwd() / "data" / convert["binpack"]
+        cmd = [
+            "python",
+            "-u",
+            "export_potential.py",
+            str(model),
+            str(reference_nnue),
+            str(nnue),
+            f"--data={calibration}",
+            f"--device=cuda:{device}",
+        ]
+        cmd += flatten_cmd(convert["potential"])
+        execute("Calibrate and export potential heads", cmd, nnue_pytorch_dir, False)
+    else:
+        # run the conversion to nnue, no optimization here
+        if "optimize" in convert:
+            destination = checkpoint.parent / "nonopt.nnue"
         else:
-            device = "0"
+            destination = checkpoint.with_suffix(".nnue")
+
         cmd = [
             "python",
             "-u",
             "serialize.py",
-            f"{source}",
-            f"{nnue}",
-            f"--ft_optimize_data={binpack}",
-            f"--device={device}",
+            f"{checkpoint}",
+            f"{destination}",
         ]
-        cmd = cmd + flatten_cmd(convert["optimize"])
-        execute("Optimize nnue", cmd, nnue_pytorch_dir, False)
-    else:
-        nnue = destination
+        cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
+        execute("Convert to nnue", cmd, nnue_pytorch_dir, False)
+
+        # optimize as a second step (see https://github.com/official-stockfish/nnue-pytorch/issues/322)
+        if "optimize" in convert:
+            assert "binpack" in convert, "optimize on conversion, requires binpack entry"
+            binpack = Path.cwd() / "data" / convert["binpack"]
+            source = destination
+            nnue = checkpoint.with_suffix(".nnue")
+            if "train" in environment and "devices" in environment["train"]:
+                device = [
+                    int(x) for x in environment["train"]["devices"].rstrip(",").split(",")
+                ][0]
+            else:
+                device = "0"
+            cmd = [
+                "python",
+                "-u",
+                "serialize.py",
+                f"{source}",
+                f"{nnue}",
+                f"--ft_optimize_data={binpack}",
+                f"--device={device}",
+            ]
+            cmd = cmd + flatten_cmd(convert["optimize"])
+            execute("Optimize nnue", cmd, nnue_pytorch_dir, False)
+        else:
+            nnue = destination
 
     # get sha
     sha = sha256sum(nnue)
@@ -364,6 +387,9 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
         "artifact_url": artifact_url,
     }
 
+    if reference_nnue is not None:
+        final["reference_nnue"] = str(reference_nnue)
+
     with Path(final_file).open(mode="w", encoding="utf-8") as f:
         yaml.dump(final, f, Dumper=MyDumper, default_flow_style=False, width=300)
 
@@ -395,6 +421,7 @@ def run_step(environment, current_sha, previous_sha):
         run_conversion(
             environment,
             current_sha,
+            previous_sha,
             step["convert"],
             nnue_pytorch_dir,
         )
