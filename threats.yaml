@@ -153,7 +153,7 @@ common_run_options: &common_run_options
   moe-alpha: 10.0
   moe-margin-weight: 0.0003750
   moe-margin-max-amplification: 100.0
-  moe-margin-probability-scale: 0.025
+  moe-margin-probability-scale: 0.02
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
   moe-z-loss-weight: 0.0003750
@@ -211,7 +211,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: f1cbd2bd58a38a62e8ad666389de3024bc82a25c
+  sha: 49b5606463f35ed594452f4039e05e226db4aad8
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -220,7 +220,7 @@ reference_code: &reference_code
 
 testing_code: &testing_code
   owner: TonyCongqianWang
-  sha: e5bc098f3667157756101708625517bb586a6c66
+  sha: 344d82a3d67c0b62e7d7cae3a34b35b98db9305a
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
