@@ -300,7 +300,7 @@ training:
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
 
-    # Detached upper and lower potential heads. Compare with the exact BT6 net.
+    # Two linear outputs per stack share the frozen BT6 final features.
     - trainer:
         owner: TonyCongqianWang
         sha: d54060b2a76fe4a92bb26488357d581459552722
@@ -312,15 +312,15 @@ training:
       run:
         <<: *common_run_resume_model
         binpacks: *finetune_binpacks
-        max_epochs: 2
+        max_epochs: 5
         network-save-period: 0
         other_options:
           <<: *common_run_options
           potential-heads: true
           batch-size: 65536
           lr: "1e-4"
-          one-cycle-steps: 32768
-          lambda-schedule-steps: 163840
+          one-cycle-steps: 81920
+          lambda-schedule-steps: 81920
           check-val-every-n-epoch: 1
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
