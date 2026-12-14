@@ -169,6 +169,10 @@ trainer: &trainer
   owner: xu-shawn
   sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
 
+trainer_score_map: &trainer_score_map
+  owner: xu-shawn
+  sha: 96ff419b2a02dbbbfc41991ac101ebeb1ad7cbd5
+
 reference_code: &reference_code
   owner: official-stockfish
   sha: 84eda064146c63fa3b75464ad423d6bffce4d659
@@ -256,7 +260,7 @@ training:
 
     # BT6 fine-tune
     - <<: *common_step
-      trainer: *trainer
+      trainer: *trainer_score_map
       run:
         <<: *common_run_resume_model
         binpacks: *finetune_binpacks
@@ -269,5 +273,6 @@ training:
           one-cycle-steps: 163840
           lambda-schedule-steps: 163840
           tree-sample-accept: 0.0189
+          score-map: score_maps/bt6_to_bt4.txt
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
