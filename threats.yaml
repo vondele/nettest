@@ -163,6 +163,7 @@ common_run_options: &common_run_options
   moe-balance: true
   moe-balance-strength: 0.55
   moe-balance-jitter: 0.0
+  moe-balance-jitter-distribution: gaussian
   moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
@@ -202,8 +203,8 @@ common_run_options: &common_run_options
   end-lambda: 1.0
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
-  ft-lr-mult: 0.5
-  router-lr-mult: 0.5
+  ft-lr-mult: 0.4
+  router-lr-mult: 0.4
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.5
   ft-weight-decay: 0.02
@@ -214,7 +215,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: fbf5ad8693a36b8f4fa2d7291a7a1b95c3e3643d
+  sha: 45bc18b86904853a8d621637d26da532afbbd433
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -274,7 +275,7 @@ testing:
 training_length_options: &training_length_options
   one-cycle-steps: 4915200
   lambda-schedule-steps: 4593750
-  lr: "0.8e-3"
+  lr: "1.0e-3"
 
 training:
   steps:
