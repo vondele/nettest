@@ -158,9 +158,11 @@ common_run_options: &common_run_options
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
   moe-z-loss-weight: 0.0003750
-  moe-temperature: 0.60
+  moe-temperature: 0.65
   moe-exploration: 0.0
   moe-balance: true
+  moe-balance-strength: 0.55
+  moe-balance-jitter: 0.02
   moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
@@ -212,7 +214,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 6118ffbe98591b48691d21e80749bf963a71bb79
+  sha: fbf5ad8693a36b8f4fa2d7291a7a1b95c3e3643d
 
 reference_code: &reference_code
   owner: official-stockfish
