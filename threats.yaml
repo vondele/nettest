@@ -127,6 +127,7 @@ model_config: &model_config
   l1: 1024
   l2: 32
   moe: true
+  moe-experts: 128
   moe-score-range: 0.0
   ls-factors: ""
   ls-shared-factorizer: false
@@ -157,7 +158,7 @@ common_run_options: &common_run_options
   moe-margin: 0.35
   moe-margin-gain-scale: 0.002
   moe-z-loss-weight: 0.0003750
-  moe-temperature: 0.65
+  moe-temperature: 0.60
   moe-exploration: 0.0
   moe-balance: true
   moe-balance-power: -0.70
@@ -211,7 +212,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 49b5606463f35ed594452f4039e05e226db4aad8
+  sha: 6118ffbe98591b48691d21e80749bf963a71bb79
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -220,7 +221,7 @@ reference_code: &reference_code
 
 testing_code: &testing_code
   owner: TonyCongqianWang
-  sha: 344d82a3d67c0b62e7d7cae3a34b35b98db9305a
+  sha: ea15fb3360bc6ef4a2f4590e79422a0d79cfb5b2
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
