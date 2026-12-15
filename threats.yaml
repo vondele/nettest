@@ -284,6 +284,7 @@ training:
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
+          score-change-weight: 1.2
 
     # BT6 fine-tune
     - <<: *common_step
@@ -301,3 +302,4 @@ training:
           lambda-schedule-steps: 163840
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
+          score-change-weight: 1.4
