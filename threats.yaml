@@ -202,12 +202,12 @@ trainer: &trainer
 reference_code: &reference_code
   owner: official-stockfish
   sha: 84eda064146c63fa3b75464ad423d6bffce4d659
-  target: profile-build
+  target: build
 
 testing_code: &testing_code
   owner: xu-shawn
   sha: 522854a0ef2c97b4812b53ad278a9f739be9e68e
-  target: profile-build
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
