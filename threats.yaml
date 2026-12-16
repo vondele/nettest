@@ -172,8 +172,8 @@ common_run_options: &common_run_options
   out-scaling: 228
   in-offset: 285.2706341467852
   out-offset: 366
-  one-cycle-warmup-pct: 0.05
-  one-cycle-final-div: "1e3"
+  one-cycle-warmup-pct: 0.01
+  one-cycle-final-div: "20"
   lr-schedule: wsd
   wsd-decay-pct: 0.45
   dense-weight-decay: 0.02
