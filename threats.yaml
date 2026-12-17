@@ -161,14 +161,14 @@ common_run_options: &common_run_options
   moe-temperature: 0.65
   moe-exploration: 0.0
   moe-balance: true
-  moe-balance-strength: 0.55
-  moe-balance-jitter: 0.004
+  moe-balance-strength: 1.0
+  moe-balance-jitter: 0.0008
   moe-balance-jitter-distribution: gaussian
   moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
-  moe-bias-decay: 0.95
-  moe-bias-update-rate: 0.05
+  moe-bias-decay: 1.0
+  moe-bias-update-rate: 1.0
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
