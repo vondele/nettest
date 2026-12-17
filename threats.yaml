@@ -215,7 +215,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 45bc18b86904853a8d621637d26da532afbbd433
+  sha: 460de1772a7c38b140338da3f7ade1f431d9cb7f
 
 reference_code: &reference_code
   owner: official-stockfish
