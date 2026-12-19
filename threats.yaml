@@ -161,14 +161,15 @@ common_run_options: &common_run_options
   moe-temperature: 0.65
   moe-exploration: 0.0
   moe-balance: true
-  moe-balance-strength: 1.0
+  moe-balance-strength: 0.8
+  moe-balance-max-strength: 0.8
   moe-balance-jitter: 0.0
   moe-balance-jitter-distribution: gaussian
   moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
-  moe-bias-decay: 1.0
-  moe-bias-update-rate: 1.0
+  moe-eval-only-bias: true
+  moe-bias-update-rate: 0.1
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
@@ -215,7 +216,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 460de1772a7c38b140338da3f7ade1f431d9cb7f
+  sha: c9ef83821c96356b06dbb05ecceb1d3077ee0b59
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -293,13 +294,13 @@ training:
           init-seed: 1
 
     # Continue the same run through epoch 200
-    - <<: *common_step
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 200
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-          fake-quant-warmup-steps: 255400
-          init-seed: 1
+    # - <<: *common_step
+    #   run:
+    #     <<: *common_run_resume_ckpt
+    #     binpacks: *training_binpacks
+    #     max_epochs: 200
+    #     network-save-period: 0
+    #     other_options:
+    #       <<: [*training_length_options, *common_run_options]
+    #       fake-quant-warmup-steps: 255400
+    #       init-seed: 1
