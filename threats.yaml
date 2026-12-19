@@ -293,7 +293,9 @@ training:
 
     # BT6 fine-tune
     - <<: *common_step
-      trainer: *trainer
+      trainer:
+        owner: xu-shawn
+        sha: b2fdc93a6b52957d8db3543a2e9b46b749248c21
       run:
         <<: *common_run_resume_model
         binpacks: *finetune_binpacks
@@ -307,3 +309,7 @@ training:
           lambda-schedule-steps: 163840
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
+          joint-curve: curves/uniform_per_piece_count_bt6_finetune.txt
+          joint-curve-max-skip: 0.99
+          decided-score: 0
+          tree-sample-accept: 0.102
