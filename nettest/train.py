@@ -132,6 +132,98 @@ def seconds_to_ddhhmmss(total: int) -> str:
     return f"{dd:02d}:{hh:02d}:{mm:02d}:{ss:02d}"
 
 
+def production_loader_workers(environment):
+    if "train" in environment and "workers" in environment["train"]:
+        return environment["train"]["workers"]
+    cpu_count = os.cpu_count()
+    return cpu_count * 3 // 2 if cpu_count is not None else 16
+
+
+def run_data_report(current_sha, run, nnue_pytorch_dir, environment):
+    report_binary = next(
+        nnue_pytorch_dir.rglob("training_data_loader_report"), None
+    )
+    if report_binary is None:
+        print(
+            "⚠️  training_data_loader_report not available; skipping data distribution report"
+        )
+        return
+
+    options = run.get("other_options", {})
+    config = {
+        "filtered": True,
+        "wld_filtered": True,
+        "random_fen_skipping": 3,
+        "early_fen_skipping": 18,
+        "soft_early_fen_skipping": 32,
+        "simple_eval_skipping": -1,
+        "param_index": 0,
+        "pc_y0": -0.20,
+        "pc_y1": 0.45,
+        "pc_y2": 1.0,
+        "pc_y3": 0.95,
+        "pc_y4": 0.75,
+        "ply_x1": 0.0,
+        "ply_y1": 0.025,
+        "ply_x2": 22.0,
+        "ply_y2": 0.05,
+        "ply_x3": 25.5,
+        "ply_y3": 0.20,
+        "ply_x4": 29.5,
+        "ply_y4": 0.80,
+        "batch_size": 100000,
+        "cyclic": True,
+    }
+    aliases = {
+        "random_fen_skipping": ["random-fen-skipping"],
+        "early_fen_skipping": ["early-fen-skipping"],
+        "soft_early_fen_skipping": [
+            "soft-early-fen_skipping",
+            "soft-early-fen-skipping",
+            "soft_early_fen_skipping",
+        ],
+        "simple_eval_skipping": ["simple-eval-skipping", "simple_eval_skipping"],
+        "param_index": ["param-index", "param_index"],
+        "tree_sample_accept": ["tree-sample-accept", "tree_sample_accept"],
+        "decided_score": ["decided-score", "decided_score"],
+        "decided_accept": ["decided-accept", "decided_accept"],
+        "out_offset": ["out-offset", "out_offset"],
+        "out_scaling": ["out-scaling", "out_scaling"],
+    }
+    for key, names in aliases.items():
+        for name in names:
+            if name in options:
+                config[key] = options[name]
+                break
+    for key in list(config):
+        if key.startswith(("pc_", "ply_")):
+            name = key.replace("_", "-")
+            if name in options:
+                config[key] = options[name]
+
+    root_dir = Path.cwd() / "scratch" / current_sha
+    root_dir.mkdir(parents=True, exist_ok=True)
+    config_file = root_dir / "loader_report_config.ini"
+    with config_file.open("w", encoding="utf-8") as f:
+        for key, value in config.items():
+            f.write(f"{key}={value}\n")
+        f.write("ddp_config.rank=0\nddp_config.world_size=1\n")
+        f.write("io.balance_window_mb=400\nio.shuffle_buffer_entries=0\n")
+
+    data_dir = Path.cwd() / "data"
+    cmd = [
+        str(report_binary),
+        "-i",
+        "100",
+        "-p",
+        str(production_loader_workers(environment)),
+        "-s",
+        str(config_file),
+    ] + [str(data_dir / binpack) for binpack in run["binpacks"]]
+    output = execute("Data distribution report", cmd, nnue_pytorch_dir, False)
+    (root_dir / "data_report.log").write_text("".join(output), encoding="utf-8")
+
+
 def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
     """
     Run the training recipe for this step
@@ -150,6 +242,9 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
                 execute("Uncompress binpack.zst", cmd, nnue_pytorch_dir, False)
             else:
                 assert False, f"The following binpack could not be found: {binpack}"
+
+    # run the optional data-distribution report synchronously before training
+    run_data_report(current_sha, run, nnue_pytorch_dir, environment)
 
     # some architecture specific options
     run_env = os.environ.copy()
@@ -188,11 +283,7 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
     cmd.append(f"--gpus={local_devices}")
 
     # large net needs at least 16 threads, smaller nets might need more
-    if "train" in environment and "workers" in environment["train"]:
-        workers = environment["train"]["workers"]
-    else:
-        cpu_count = os.cpu_count()
-        workers = cpu_count * 3 // 2 if cpu_count is not None else 16
+    workers = production_loader_workers(environment)
     cmd.append(f"--num-workers={workers}")
 
     # append all options
