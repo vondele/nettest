@@ -163,7 +163,7 @@ common_run_options: &common_run_options
   moe-balance: true
   moe-balance-strength: 0.8
   moe-balance-max-strength: 0.8
-  moe-balance-jitter: 0.0008
+  moe-balance-jitter: 0.0004
   moe-balance-jitter-distribution: gaussian
   moe-balance-power: -0.70
   moe-bias-span: 0.0
