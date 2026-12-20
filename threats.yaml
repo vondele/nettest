@@ -108,7 +108,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 7a22e840dd9a478e27f6f328f5c83646553ace32
+  sha: 6ce801dd7eb12bfcc9067fbe40a2823b5fe85d60
 
 reference_code: &reference_code
   owner: official-stockfish
