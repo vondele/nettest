@@ -112,12 +112,12 @@ trainer: &trainer
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: a7af0dc93bb5091a3b9096d169a8877c2a49383d
   target: profile-build
 
 testing_code: &testing_code
   owner: xu-shawn
-  sha: cc5ad3ef213c6f8a5f2700fce1153fc99c93fe91
+  sha: 64b7136670dcf3a2aee93333474200c321ee51a7
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -148,17 +148,18 @@ testing:
       sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
     options:
       hash: 16
-      max_rounds: 60000
-      tc: 10+0.1
-    sprt:
-      nElo_interval_midpoint: -0.25
-      nElo_interval_width: 2
+      max_rounds: 5000
+      tc: 300+3
 
   reference:
     code: *reference_code
+    options:
+      - nodestime=20
   steps: last
   testing:
     code: *testing_code
+    options:
+      - nodestime=20
 
 training_length_options: &training_length_options
   one-cycle-steps: 1474560
