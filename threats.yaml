@@ -169,7 +169,7 @@ common_run_options: &common_run_options
   moe-bias-span: 0.0
   moe-dispatch: batch
   moe-eval-only-bias: true
-  moe-bias-update-rate: 0.1
+  moe-bias-update-rate: 0.001
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
