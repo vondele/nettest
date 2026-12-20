@@ -190,7 +190,7 @@ common_run_options: &common_run_options
   hier-virtual-lr-mult: 0.15
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
-  tree-sample-accept: 0.12
+  tree-sample-accept: 0.17
   decided-score: 1000
   decided-accept: 0.3
 
