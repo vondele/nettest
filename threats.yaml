@@ -130,10 +130,6 @@ common_step: &common_step
   convert: *common_convert
   trainer: *trainer
 
-common_run_resume_ckpt: &common_run_resume_ckpt
-  repetitions: 1
-  resume: previous_checkpoint
-
 # ----------------------------------------------------------
 
 testing:
@@ -168,35 +164,15 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Stage 1 (epochs 0..60, ~10h on 4xH100 SXM)
+    # 180 epochs across 4x12h repetitions (~12.5 min/epoch on 4xGH200, ~38h total)
     - <<: *common_step
       run:
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 60
+        max_epochs: 180
         network-save-period: 0
-        repetitions: 1
+        repetitions: 4
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 76620
           init-seed: 1
-
-    # Stage 2 (epochs 60..120, ~10h on 4xH100 SXM)
-    - <<: *common_step
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 120
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-
-    # Stage 3 (epochs 120..180, ~10h on 4xH100 SXM)
-    - <<: *common_step
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 180
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
