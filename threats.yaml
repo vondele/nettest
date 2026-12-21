@@ -172,6 +172,8 @@ common_run_options: &common_run_options
   out-scaling: 228
   in-offset: 285.2706341467852
   out-offset: 366
+  wld-filter-offset: 366
+  wld-filter-scaling: 228
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
   lr-schedule: wsd
@@ -196,7 +198,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  sha: 722160192d006eccf3a980953f33f157dc134e3b
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -299,3 +301,5 @@ training:
           lambda-schedule-steps: 163840
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
+          wld-filter-offset: 289.1258344152218
+          wld-filter-scaling: 379.98724077106635
