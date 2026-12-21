@@ -161,15 +161,15 @@ common_run_options: &common_run_options
   moe-temperature: 0.65
   moe-exploration: 0.0
   moe-balance: true
-  moe-balance-strength: 0.8
-  moe-balance-max-strength: 0.8
+  moe-balance-strength: 0.7
+  moe-balance-max-strength: 0.7
   moe-balance-jitter: 0.0
   moe-balance-jitter-distribution: gaussian
   moe-balance-power: -0.70
   moe-bias-span: 0.0
   moe-dispatch: batch
   moe-eval-only-bias: true
-  moe-bias-update-rate: 0.001
+  moe-bias-update-rate: 0.1
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
@@ -216,7 +216,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: c9ef83821c96356b06dbb05ecceb1d3077ee0b59
+  sha: 168cd78831f2e5886d9cd623c05f168b25de2884
 
 reference_code: &reference_code
   owner: official-stockfish
