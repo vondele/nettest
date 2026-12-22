@@ -200,12 +200,12 @@ trainer: &trainer
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: 84eda064146c63fa3b75464ad423d6bffce4d659
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: 84eda064146c63fa3b75464ad423d6bffce4d659
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -285,7 +285,9 @@ training:
 
     # BT6 fine-tune
     - <<: *common_step
-      trainer: *trainer
+      trainer:
+        owner: xu-shawn
+        sha: 0330c4c300c4b5ed646cf713fb9ceafcad3033e4
       run:
         <<: *common_run_resume_model
         binpacks: *finetune_binpacks
@@ -299,3 +301,4 @@ training:
           lambda-schedule-steps: 163840
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
+          ft-lr-mult: 0.0
