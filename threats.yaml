@@ -244,7 +244,8 @@ common_run_options: &common_run_options
   check-val-every-n-epoch: 10
   batch-size: 131072
   <<: *model_config
-  factorized-weight-decay: "4.0e-5"
+  factorized-weight-decay: 0.01
+  ls-factor-lr-mult: 0.5
   random-fen-skipping: 3
   early-fen-skipping: 18
   soft-early-fen_skipping: 32
@@ -291,7 +292,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  sha: 2d7eb851e76d4175667a983413593d722a2490fa
 
 reference_code: &reference_code
   owner: official-stockfish
