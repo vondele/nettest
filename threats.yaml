@@ -205,7 +205,7 @@ common_run_options: &common_run_options
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
   ft-lr-mult: 0.4
-  router-lr-mult: 0.75
+  router-lr-mult: 0.7
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.5
   ft-weight-decay: 0.02
