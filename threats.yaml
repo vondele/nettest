@@ -285,13 +285,13 @@ common_run_options: &common_run_options
   hier-virtual-lr-mult: 0.15
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
-  tree-sample-accept: 0.12
+  tree-sample-accept: 0.17
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  owner: Disservin
+  sha: 231f63c688366925e1a7aa57819c6f082bf63a30
 
 reference_code: &reference_code
   owner: official-stockfish
