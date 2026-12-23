@@ -226,6 +226,7 @@ model_config: &model_config
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
   ft-hier-factors: true
+  error-head: true
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -290,18 +291,18 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  owner: Disservin
+  sha: 9785bba286c821ede604c4f278a7b5334dc07bb1
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
-  target: profile-build
+  sha: a7af0dc93bb5091a3b9096d169a8877c2a49383d
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
-  target: profile-build
+  owner: Disservin
+  sha: 69541e98752ebc07cf23e400bfc97d010762114a
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
