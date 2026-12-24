@@ -482,8 +482,8 @@ training:
           <<: *common_run_options
           ft-hier-factors: false
           late-head: true
-          epoch-size: 71303168
-          batch-size: 16384
+          epoch-size: 285212672
+          batch-size: 65536
           lr: "4e-5"
           one-cycle-steps: 17408
           jitter-lambda-sample: 0.0
