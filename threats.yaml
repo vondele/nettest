@@ -221,8 +221,8 @@ model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
   l2: 32
-  ls-keys: "piececount:queen:pawnhalf:manyoffi"
-  ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  ls-keys: "piececount:queen:pawnhalf:manyoffi:rooks"
+  ls-factors: "piececount+queen:pawnhalf:manyoffi:rooks"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
   ft-hier-factors: true
@@ -292,7 +292,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  sha: 2228b0f3f34141d0314f23999c987519b951b1ee
 
 reference_code: &reference_code
   owner: xu-shawn
@@ -300,8 +300,8 @@ reference_code: &reference_code
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 358d194869379c360bc59992efd73783fbd203ee
+  owner: xu-shawn
+  sha: 4ca7e5d10b132db207a0e1442a02945109e70984
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -319,7 +319,7 @@ common_step: &common_step
 # JackYBT afe33bd plus the piece-count filter for search-tree samples.
 c4_trainer: &c4_trainer
   owner: xu-shawn
-  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
+  sha: a3f41f960cef3d49b890fc5789abba6cd6614c3d
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
