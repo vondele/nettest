@@ -485,8 +485,6 @@ training:
           batch-size: 16384
           lr: "4e-5"
           one-cycle-steps: 17408
-          lambda-schedule-steps: 17408
           tree-sample-accept: 0.5
-          tree-pc-filter: false
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
