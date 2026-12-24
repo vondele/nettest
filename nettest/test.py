@@ -717,7 +717,7 @@ def run_test(environment, test_config_sha, testing_sha):
     variants = [final]
     if "comparison" in final:
         variants.append(final["comparison"])
-    for variant in variants:
+    for index, variant in enumerate(variants):
         if len(variants) > 1:
             print(
                 f"Testing bias multiplier {variant.get('eval_bias_multiplier', 1.0)} "
@@ -736,6 +736,7 @@ def run_test(environment, test_config_sha, testing_sha):
                 stockfish_testing,
                 matecheck,
                 classic_epd,
+                comparison=index > 0,
             )
         )
     return results[0]
@@ -752,6 +753,8 @@ def run_net_match(
     stockfish_testing,
     matecheck,
     classic_epd,
+    *,
+    comparison=False,
 ):
     if "artifact_url" in final_info:
         download_url = final_info["artifact_url"]
@@ -805,7 +808,7 @@ def run_net_match(
     # store as an artifact for this run
     artifact_dir = Path.cwd() / "cidir" / f"test_{test_config_sha}_result"
     artifact_dir.mkdir(parents=True, exist_ok=True)
-    suffix = "_comparison" if "eval_bias_multiplier" in final_info else ""
+    suffix = "_comparison" if comparison else ""
     artifact_txt = artifact_dir / f"{testing_sha}{suffix}_result.txt"
     with open(artifact_txt, "w") as f:
         f.write(f"Winning net: {winning_net}\n")

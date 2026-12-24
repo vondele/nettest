@@ -169,7 +169,6 @@ common_run_options: &common_run_options
   moe-bias-span: 0.0
   moe-dispatch: batch
   moe-eval-only-bias: true
-  moe-compare-bias-multiplier: 0.5
   moe-bias-update-rate: 0.1
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
@@ -206,7 +205,7 @@ common_run_options: &common_run_options
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
   ft-lr-mult: 0.4
-  router-lr-mult: 1.0
+  router-lr-mult: 0.7
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.5
   ft-weight-decay: 0.02
@@ -217,7 +216,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 2bb1dd7edb412878132dbdb1eabb70ff18209848
+  sha: 168cd78831f2e5886d9cd623c05f168b25de2884
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -235,7 +234,6 @@ common_convert: &common_convert
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
   routing_diagnostics: true
-  compare_eval_bias: true
   runtime:
     device: cuda:0
     matmul-precision: *moe_precision
@@ -283,7 +281,7 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Fresh 50-epoch routing diagnostic
+    # Reuse the completed LR 0.7 checkpoint (step 9c79a3266254) when available.
     - <<: *common_step
       run:
         resume: none
@@ -296,14 +294,22 @@ training:
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Continue the same run through epoch 200
-    # - <<: *common_step
-    #   run:
-    #     <<: *common_run_resume_ckpt
-    #     binpacks: *training_binpacks
-    #     max_epochs: 200
-    #     network-save-period: 0
-    #     other_options:
-    #       <<: [*training_length_options, *common_run_options]
-    #       fake-quant-warmup-steps: 255400
-    #       init-seed: 1
+    # Continue to epoch 200. Only this stage plays the two matches.
+    - trainer:
+        <<: *trainer
+        sha: 2e51532f706303543f85f00c09b612b72e34d0a1
+      convert:
+        <<: *common_convert
+        primary_eval_bias: 0.85
+        compare_eval_bias: true
+      run:
+        <<: *common_run_resume_ckpt
+        binpacks: *training_binpacks
+        max_epochs: 200
+        network-save-period: 0
+        other_options:
+          <<: [*training_length_options, *common_run_options]
+          fake-quant-warmup-steps: 255400
+          init-seed: 1
+          moe-compare-bias-multiplier: 0.5
+          moe-validation-bias-multipliers: "0,0.75,0.85"

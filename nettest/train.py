@@ -275,9 +275,9 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
         return False
 
 
-def export_bias_variant(source, settings_path):
+def export_bias_variant(source, settings_path, key="comparison_lut"):
     """Reuse the optimized payload and replace only its verified MoE LUT."""
-    comparison = json.loads(settings_path.read_text())["comparison_lut"]
+    comparison = json.loads(settings_path.read_text())[key]
     lut = base64.b64decode(comparison["expert_ids_uint8_base64"], validate=True)
     with source.open("rb") as f:
         header = f.read(12)
@@ -399,11 +399,18 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
             result["runtime"] = runtime
         return result
 
-    final = publish(nnue)
+    settings_path = root_dir / "routing-settings.json"
+    if "primary_eval_bias" in convert:
+        primary = float(convert["primary_eval_bias"])
+        variant, multiplier = export_bias_variant(nnue, settings_path, f"bias_{primary}_lut")
+        if multiplier != primary:
+            raise ValueError("Unexpected primary evaluation bias")
+        final = dict(publish(variant), eval_bias_multiplier=multiplier)
+        variant.unlink()
+    else:
+        final = publish(nnue)
     if convert.get("compare_eval_bias"):
-        variant, multiplier = export_bias_variant(
-            nnue, root_dir / "routing-settings.json"
-        )
+        variant, multiplier = export_bias_variant(nnue, settings_path)
         print(f"Comparison export with bias multiplier {multiplier}")
         final["comparison"] = dict(publish(variant), eval_bias_multiplier=multiplier)
         variant.unlink()

@@ -39,13 +39,20 @@ class BiasComparisonTest(unittest.TestCase):
             settings.write_text(
                 json.dumps(
                     {
+                        "bias_0.85_lut": {
+                            "expert_ids_uint8_base64": base64.b64encode(
+                                b"def"
+                            ).decode(),
+                            "bias_multiplier": 0.85,
+                            "primary_sha256": hashlib.sha256(b"abc").hexdigest(),
+                        },
                         "comparison_lut": {
                             "expert_ids_uint8_base64": base64.b64encode(
                                 b"xyz"
                             ).decode(),
                             "bias_multiplier": 0.5,
                             "primary_sha256": hashlib.sha256(b"abc").hexdigest(),
-                        }
+                        },
                     }
                 )
             )
@@ -86,10 +93,19 @@ class BiasComparisonTest(unittest.TestCase):
                 patch("nettest.test.execute", return_value=["nElo: -10"]) as calls,
             ):
                 train.run_conversion(
-                    {}, "step", {"checkpoint2nnue": {}, "compare_eval_bias": True}, root
+                    {},
+                    "step",
+                    {
+                        "checkpoint2nnue": {},
+                        "compare_eval_bias": True,
+                        "primary_eval_bias": 0.85,
+                    },
+                    root,
                 )
                 final = test.load_final("step")
-                self.assertEqual(Path(final["std_nnue"]).read_bytes(), original)
+                self.assertEqual(
+                    Path(final["std_nnue"]).read_bytes(), prefix + b"defweights"
+                )
                 variant = Path(final["comparison"]["std_nnue"])
                 self.assertEqual(variant.read_bytes(), alt)
                 with self.assertRaises(ValueError):
@@ -103,7 +119,13 @@ class BiasComparisonTest(unittest.TestCase):
                     if "cross_check_eval.py" in c.args[1]
                 ]
                 self.assertEqual(len(checks), 2)
-                self.assertNotIn("--eval-bias-multiplier=0.5", checks[0])
+                self.assertIn("--eval-bias-multiplier=0.85", checks[0])
+                self.assertEqual(
+                    len(
+                        list((root / "cidir" / "test_test_result").glob("*_result.txt"))
+                    ),
+                    2,
+                )
                 self.assertIn("--eval-bias-multiplier=0.5", checks[1])
                 matches = [c for c in calls.call_args_list if "-rounds" in c.args[1]]
                 self.assertEqual(len(matches), 2)
