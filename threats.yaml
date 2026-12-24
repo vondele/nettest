@@ -217,6 +217,26 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
 
+# Late head data: the search-tree files of the training list.
+late_head_binpacks: &late_head_binpacks
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.000.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.001.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.002.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.003.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.004.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.005.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.006.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.007.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.008.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.009.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.010.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.011.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.012.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.013.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.014.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.015.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.016.relabel-BT4-tf13tune.binpack
+
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
@@ -286,21 +306,24 @@ common_run_options: &common_run_options
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
+  tree-pc-filter: true
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  sha: eb5acfe88a0517133645218d74e0481e328543f0
 
+# Stockfish 358d1948 with the net of the step before the late head (nn-36f9fbc7c134)
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: f7271c508119b0984676747bf89c94607197d30e
   target: profile-build
 
+# Stockfish 358d1948 with the late head
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: 1478a431958c0c08e8fa8eecdcc5ec2de559a231
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -315,9 +338,10 @@ common_step: &common_step
 
 # C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
 # per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
+# JackYBT afe33bd plus the piece-count filter for search-tree samples.
 c4_trainer: &c4_trainer
-  owner: JackYBT
-  sha: afe33bd11b9a8cdf8e4f97b0f695f060c966fd82
+  owner: xu-shawn
+  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -327,6 +351,23 @@ c4_convert: &c4_convert
   optimize:
     <<: *optimize_flags
     ft-hier-factors: false
+
+# Late head: a second pair of l2 and output layers for positions reached by the
+# second or a later move, stored after the layer stacks.
+late_trainer: &late_trainer
+  owner: xu-shawn
+  sha: 37bd34aef554df165475065d6da7ddfd72d2a7fe
+
+late_convert: &late_convert
+  binpack: official-stockfish/master-binpacks/fishpack32.binpack
+  checkpoint2nnue:
+    <<: *checkpoint2nnue_options
+    ft-hier-factors: false
+    late-head: true
+  optimize:
+    <<: *optimize_flags
+    ft-hier-factors: false
+    late-head: true
 
 common_run_resume_model: &common_run_resume_model
   repetitions: 1
@@ -343,6 +384,7 @@ testing:
     binpack: official-stockfish/master-binpacks/fishpack32.binpack
     other_options:
       <<: *model_config
+      late-head: true
       count: 20000
   fastchess:
     code:
@@ -445,3 +487,26 @@ training:
           bt4-out-scaling: 379.98724077106635
           ltc-out-offset: 0.0
           ltc-out-scaling: 170.0
+
+    # Late head: only the new layers are trained, on the search-tree samples;
+    # the rest of the net stays the previous step's.
+    - convert: *late_convert
+      trainer: *late_trainer
+      run:
+        <<: *common_run_resume_model
+        binpacks: *late_head_binpacks
+        max_epochs: 4
+        network-save-period: 0
+        other_options:
+          <<: *common_run_options
+          ft-hier-factors: false
+          late-head: true
+          epoch-size: 71303168
+          batch-size: 16384
+          lr: "4e-5"
+          one-cycle-steps: 17408
+          lambda-schedule-steps: 17408
+          tree-sample-accept: 0.5
+          tree-pc-filter: false
+          out-offset: 289.1258344152218
+          out-scaling: 379.98724077106635
