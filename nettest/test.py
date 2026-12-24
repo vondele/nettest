@@ -268,7 +268,14 @@ def ensure_stockfish(target, test):
                 raise
 
 
-def resolve_match(test_config_sha, test, testing_sha, stockfish_reference):
+def load_final(testing_sha):
+    with (Path.cwd() / "scratch" / testing_sha / "final.yaml").open() as f:
+        return yaml.safe_load(f)
+
+
+def resolve_match(
+    test_config_sha, test, testing_sha, stockfish_reference, final_config=None
+):
     """
     The directory of the fastchess match for this net, unique to the testing
     and reference engines and nets, as well as the game playing options.
@@ -276,10 +283,8 @@ def resolve_match(test_config_sha, test, testing_sha, stockfish_reference):
     """
 
     # the net to be tested
-    final_yaml_file = Path.cwd() / "scratch" / testing_sha / "final.yaml"
-    assert final_yaml_file.exists(), f"{final_yaml_file} does not exist"
-    with open(final_yaml_file) as f:
-        final_config = yaml.safe_load(f)
+    if final_config is None:
+        final_config = load_final(testing_sha)
     short_nnue = final_config["short_nnue"]
 
     # extract the reference engine nnue
@@ -329,6 +334,7 @@ def run_fastchess(
     stockfish_reference,
     stockfish_testing,
     match_dir,
+    final_config=None,
 ):
     """
     Run fastchess to rank nets relative to the reference
@@ -339,10 +345,8 @@ def run_fastchess(
     assert fastchess.exists()
 
     # net to be tested
-    final_yaml_file = Path.cwd() / "scratch" / testing_sha / "final.yaml"
-    assert final_yaml_file.exists(), f"{final_yaml_file} does not exist"
-    with open(final_yaml_file) as f:
-        final_config = yaml.safe_load(f)
+    if final_config is None:
+        final_config = load_final(testing_sha)
     short_nnue = final_config["short_nnue"]
     std_nnue = final_path(final_config["std_nnue"], testing_sha)
     assert Path(std_nnue).exists(), f"{std_nnue} does not exist"
@@ -477,7 +481,7 @@ def run_fastchess(
 
     # the match key doubles as a deterministic opening seed, so a restart
     # without saved state replays the same book order
-    srand = int(match_dir.name, 16)
+    srand = test["fastchess"]["options"].get("opening_seed", int(match_dir.name, 16))
 
     cmd += [
         "-rounds",
@@ -563,7 +567,9 @@ def run_fastchess(
     return winning_net, nElo
 
 
-def run_cross_check_eval(environment, test, testing_sha, stockfish_testing):
+def run_cross_check_eval(
+    environment, test, testing_sha, stockfish_testing, final_config=None
+):
     """
     Run cross_check_eval to verify that SF inference matches the trainer inference
     """
@@ -577,10 +583,8 @@ def run_cross_check_eval(environment, test, testing_sha, stockfish_testing):
     assert stockfish_testing.exists()
 
     # add net to be tested
-    final_yaml_file = Path.cwd() / "scratch" / testing_sha / "final.yaml"
-    assert final_yaml_file.exists(), f"{final_yaml_file} does not exist"
-    with open(final_yaml_file) as f:
-        final_config = yaml.safe_load(f)
+    if final_config is None:
+        final_config = load_final(testing_sha)
     std_nnue = final_path(final_config["std_nnue"], testing_sha)
     assert Path(std_nnue).exists(), f"{std_nnue} does not exist"
     checkpoint = final_path(final_config["checkpoint"], testing_sha)
@@ -621,15 +625,26 @@ def run_cross_check_eval(environment, test, testing_sha, stockfish_testing):
         runtime_command(environment, runtime) if runtime is not None else ([], None)
     )
 
+    if "eval_bias_multiplier" in final_config:
+        cmd.append(f"--eval-bias-multiplier={final_config['eval_bias_multiplier']}")
     cmd_nnue = cmd + ["--net", f"{std_nnue}"]
     cmd_ckpt = cmd_nnue + ["--checkpoint", f"{checkpoint}"] + runtime_args
     execute(
-        "Run cross check eval from .ckpt ", cmd_ckpt, nnue_pytorch_dir, False, env=runtime_env
+        "Run cross check eval from .ckpt ",
+        cmd_ckpt,
+        nnue_pytorch_dir,
+        False,
+        env=runtime_env,
     )
 
 
 def run_matecheck(
-    matecheck, classic_epd, testing_sha, stockfish_reference, stockfish_testing
+    matecheck,
+    classic_epd,
+    testing_sha,
+    stockfish_reference,
+    stockfish_testing,
+    final_config=None,
 ):
     assert matecheck.exists(), f"{matecheck} does not exist"
     assert classic_epd.exists(), f"{classic_epd} does not exist"
@@ -637,10 +652,8 @@ def run_matecheck(
     assert stockfish_testing.exists(), f"{stockfish_testing} does not exist"
 
     # net to be tested
-    final_yaml_file = Path.cwd() / "scratch" / testing_sha / "final.yaml"
-    assert final_yaml_file.exists(), f"{final_yaml_file} does not exist"
-    with open(final_yaml_file) as f:
-        final_config = yaml.safe_load(f)
+    if final_config is None:
+        final_config = load_final(testing_sha)
     short_nnue = final_config["short_nnue"]
     std_nnue = final_path(final_config["std_nnue"], testing_sha)
     assert Path(std_nnue).exists(), f"{std_nnue} does not exist"
@@ -699,11 +712,47 @@ def run_test(environment, test_config_sha, testing_sha):
     stockfish_testing = ensure_stockfish("testing", test)
     matecheck, classic_epd = ensure_matecheck()
 
-    # the converting job of this step uploaded the net as the single
-    # uploader; reference its permanent download URL
-    final_yaml_file = Path.cwd() / "scratch" / testing_sha / "final.yaml"
-    with open(final_yaml_file) as f:
-        final_info = yaml.safe_load(f)
+    final = load_final(testing_sha)
+    results = []
+    variants = [final]
+    if "comparison" in final:
+        variants.append(final["comparison"])
+    for variant in variants:
+        if len(variants) > 1:
+            print(
+                f"Testing bias multiplier {variant.get('eval_bias_multiplier', 1.0)} "
+                f"with {variant['short_nnue']}",
+                flush=True,
+            )
+        results.append(
+            run_net_match(
+                environment,
+                test_config_sha,
+                testing_sha,
+                test,
+                variant,
+                fastchess,
+                stockfish_reference,
+                stockfish_testing,
+                matecheck,
+                classic_epd,
+            )
+        )
+    return results[0]
+
+
+def run_net_match(
+    environment,
+    test_config_sha,
+    testing_sha,
+    test,
+    final_info,
+    fastchess,
+    stockfish_reference,
+    stockfish_testing,
+    matecheck,
+    classic_epd,
+):
     if "artifact_url" in final_info:
         download_url = final_info["artifact_url"]
     else:
@@ -713,7 +762,9 @@ def run_test(environment, test_config_sha, testing_sha):
 
     # the match directory, unique to the testing and reference engines and
     # nets, as well as the game playing options
-    match_dir = resolve_match(test_config_sha, test, testing_sha, stockfish_reference)
+    match_dir = resolve_match(
+        test_config_sha, test, testing_sha, stockfish_reference, final_info
+    )
 
     # a finished match is final, like a finished training step
     result_file = match_dir / "result.yaml"
@@ -727,10 +778,15 @@ def run_test(environment, test_config_sha, testing_sha):
         )
         return result["winning_net"], result["nElo"]
 
-    run_cross_check_eval(environment, test, testing_sha, stockfish_testing)
+    run_cross_check_eval(environment, test, testing_sha, stockfish_testing, final_info)
 
     run_matecheck(
-        matecheck, classic_epd, testing_sha, stockfish_reference, stockfish_testing
+        matecheck,
+        classic_epd,
+        testing_sha,
+        stockfish_reference,
+        stockfish_testing,
+        final_info,
     )
 
     winning_net, nElo = run_fastchess(
@@ -742,13 +798,15 @@ def run_test(environment, test_config_sha, testing_sha):
         stockfish_reference,
         stockfish_testing,
         match_dir,
+        final_info,
     )
     print(f"Net download: {download_url}")
 
     # store as an artifact for this run
     artifact_dir = Path.cwd() / "cidir" / f"test_{test_config_sha}_result"
     artifact_dir.mkdir(parents=True, exist_ok=True)
-    artifact_txt = artifact_dir / f"{testing_sha}_result.txt"
+    suffix = "_comparison" if "eval_bias_multiplier" in final_info else ""
+    artifact_txt = artifact_dir / f"{testing_sha}{suffix}_result.txt"
     with open(artifact_txt, "w") as f:
         f.write(f"Winning net: {winning_net}\n")
         f.write(f"Elo: {nElo}\n")

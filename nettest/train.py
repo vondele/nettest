@@ -1,3 +1,7 @@
+import base64
+import hashlib
+import json
+import struct
 import os
 from pathlib import Path
 import shutil
@@ -271,6 +275,35 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
         return False
 
 
+def export_bias_variant(source, settings_path):
+    """Reuse the optimized payload and replace only its verified MoE LUT."""
+    comparison = json.loads(settings_path.read_text())["comparison_lut"]
+    lut = base64.b64decode(comparison["expert_ids_uint8_base64"], validate=True)
+    with source.open("rb") as f:
+        header = f.read(12)
+        length = struct.unpack_from("<I", header, 8)[0]
+        if length > source.stat().st_size - 24:
+            raise ValueError("Invalid NNUE description length")
+        header += f.read(length + 12)
+        schema, contexts, experts = struct.unpack_from("<III", header, 12 + length)
+        if (
+            schema != 0x4D4F453D
+            or contexts != len(lut)
+            or not lut
+            or max(lut) >= experts
+        ):
+            raise ValueError("Invalid MoE comparison LUT")
+        original = f.read(contexts)
+        if hashlib.sha256(original).hexdigest() != comparison["primary_sha256"]:
+            raise ValueError("Optimized NNUE and diagnostic LUT do not match")
+        variant = source.with_suffix(".comparison.nnue")
+        with variant.open("wb") as out:
+            out.write(header)
+            out.write(lut)
+            shutil.copyfileobj(f, out)
+    return variant, comparison["bias_multiplier"]
+
+
 def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     """
     Convert the final checkpoint into a .nnue and a .pt
@@ -341,41 +374,41 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     else:
         nnue = destination
 
-    # get sha
-    sha = sha256sum(nnue)
-    sha_short = sha[:12]
-    short_nnue = f"nn-{sha_short}.nnue"
-    std_nnue = nnue.parent / short_nnue
-    shutil.copyfile(nnue, std_nnue)
-    print(f"Last nnue for step {current_sha} is {short_nnue}")
-    print(f"nnue available as {std_nnue}")
-
-    # store as an artifact for this run
-    cidir = Path.cwd() / "cidir"
-    if not cidir.is_dir():
+    artifact_dir = Path.cwd() / "cidir" / f"step_{current_sha}"
+    if not artifact_dir.parent.is_dir():
         raise RuntimeError(
-            f"The CI checkout directory {cidir} is unavailable - the runner "
-            "slot was likely recycled during this job."
+            f"CI checkout directory {artifact_dir.parent} is unavailable"
         )
-    artifact_dir = cidir / f"step_{current_sha}"
     artifact_dir.mkdir(parents=True, exist_ok=True)
-    artifact_nnue = artifact_dir / short_nnue
-    shutil.copyfile(nnue, artifact_nnue)
-    print(f"nnue available as artifact step_{current_sha}")
 
+    def publish(path):
+        short_nnue = f"nn-{sha256sum(path)[:12]}.nnue"
+        std_nnue = path.parent / short_nnue
+        shutil.copyfile(path, std_nnue)
+        shutil.copyfile(path, artifact_dir / short_nnue)
+        artifact_url = net_url(current_sha, short_nnue)
+        print(f"nnue available as {std_nnue}")
+        print(f"Net download (live at job end): {artifact_url}")
+        result = {
+            "short_nnue": short_nnue,
+            "std_nnue": str(std_nnue),
+            "checkpoint": str(checkpoint),
+            "artifact_url": artifact_url,
+        }
+        if runtime is not None:
+            result["runtime"] = runtime
+        return result
+
+    final = publish(nnue)
+    if convert.get("compare_eval_bias"):
+        variant, multiplier = export_bias_variant(
+            nnue, root_dir / "routing-settings.json"
+        )
+        print(f"Comparison export with bias multiplier {multiplier}")
+        final["comparison"] = dict(publish(variant), eval_bias_multiplier=multiplier)
+        variant.unlink()
+    print(f"Last nnue for step {current_sha} is {final['short_nnue']}")
     final_file = Path.cwd() / "scratch" / current_sha / "final.yaml"
-    artifact_url = net_url(current_sha, short_nnue)
-    print(f"Net download (live at job end): {artifact_url}")
-    final = {
-        "short_nnue": f"{short_nnue}",
-        "std_nnue": f"{std_nnue}",
-        "checkpoint": f"{checkpoint}",
-        "artifact_url": artifact_url,
-    }
-
-    if runtime is not None:
-        final["runtime"] = runtime
-
     with Path(final_file).open(mode="w", encoding="utf-8") as f:
         yaml.dump(final, f, Dumper=MyDumper, default_flow_style=False, width=300)
 

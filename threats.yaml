@@ -169,6 +169,7 @@ common_run_options: &common_run_options
   moe-bias-span: 0.0
   moe-dispatch: batch
   moe-eval-only-bias: true
+  moe-compare-bias-multiplier: 0.5
   moe-bias-update-rate: 0.1
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
@@ -205,7 +206,7 @@ common_run_options: &common_run_options
   lambda-cycle-warmup-pct: 0.25
   lambda-cycle-delta: -0.3
   ft-lr-mult: 0.4
-  router-lr-mult: 0.7
+  router-lr-mult: 1.0
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.5
   ft-weight-decay: 0.02
@@ -216,7 +217,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 168cd78831f2e5886d9cd623c05f168b25de2884
+  sha: 2bb1dd7edb412878132dbdb1eabb70ff18209848
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -234,6 +235,7 @@ common_convert: &common_convert
   checkpoint2nnue: *checkpoint2nnue_options
   optimize: *optimize_flags
   routing_diagnostics: true
+  compare_eval_bias: true
   runtime:
     device: cuda:0
     matmul-precision: *moe_precision
@@ -265,6 +267,7 @@ testing:
     options:
       hash: 16
       max_rounds: 5000
+      opening_seed: 104729  # Same opening pairs for both bias multipliers.
       tc: 10+0.1
 
   reference:
