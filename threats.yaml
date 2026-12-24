@@ -336,7 +336,7 @@ c4_convert: &c4_convert
 # second or a later move, stored after the layer stacks.
 late_trainer: &late_trainer
   owner: xu-shawn
-  sha: 9b94536c9b4b986844a69183d4215ef8fc1ce484
+  sha: 4bc89f2cf8a49328a8cd8fe9a5ba720d94dcee83
 
 late_convert: &late_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -364,6 +364,7 @@ testing:
     binpack: official-stockfish/master-binpacks/fishpack32.binpack
     other_options:
       <<: *model_config
+      ft-hier-factors: false
       late-head: true
       count: 20000
   fastchess:
