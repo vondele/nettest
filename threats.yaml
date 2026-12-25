@@ -294,7 +294,7 @@ training:
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Continue to epoch 200. Only this stage plays the two matches.
+    # Reuse the epoch 200 checkpoint (step db7080fc03b4).
     - trainer:
         <<: *trainer
         sha: 2e51532f706303543f85f00c09b612b72e34d0a1
@@ -313,3 +313,23 @@ training:
           init-seed: 1
           moe-compare-bias-multiplier: 0.5
           moe-validation-bias-multipliers: "0,0.75,0.85"
+
+    # Resume through epoch 600 and test both bias fractions on the same weights.
+    - trainer:
+        <<: *trainer
+        sha: 2e51532f706303543f85f00c09b612b72e34d0a1
+      convert:
+        <<: *common_convert
+        primary_eval_bias: 0.25
+        compare_eval_bias: true
+      run:
+        <<: *common_run_resume_ckpt
+        binpacks: *training_binpacks
+        max_epochs: 600
+        network-save-period: 0
+        other_options:
+          <<: [*training_length_options, *common_run_options]
+          fake-quant-warmup-steps: 255400
+          init-seed: 1
+          moe-compare-bias-multiplier: 0.5
+          moe-validation-bias-multipliers: "0,0.25,0.75,0.85"
