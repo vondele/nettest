@@ -217,293 +217,6 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
 
-# Frozen-FT stage data: the C4 list with the BT6 game files listed once, the leela96
-# files 9 times and every other entry 3 times as often as in the C4 list (283 entries).
-frozen_ft_binpacks: &frozen_ft_binpacks
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_1.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-08-aug-2tb7p.v6.min.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - vondele/rescored/tb5dtm.binpack
-  - vondele/rescored/tb5dtm.binpack
-  - vondele/rescored/tb5dtm.binpack
-  - vondele/rescored/tb6dtm.binpack
-  - vondele/rescored/tb6dtm.binpack
-  - vondele/rescored/tb6dtm.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
@@ -608,10 +321,11 @@ c4_trainer: &c4_trainer
   owner: xu-shawn
   sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
 
-# The C4 trainer plus a learning-rate multiplier for the whole feature transformer.
+# The C4 trainer plus a learning-rate multiplier for the whole feature transformer
+# and loss weights for leela96 rows and BT6-labelled game rows.
 frozen_ft_trainer: &frozen_ft_trainer
   owner: xu-shawn
-  sha: 44c856903346e83a8db8bb82598a8d1aeb49fad2
+  sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -741,13 +455,13 @@ training:
           ltc-out-scaling: 170.0
 
     # Frozen feature transformer: 24,576 more steps in which only the layer stacks
-    # are trained, without the anchor, on the reweighted list, with a larger
-    # over-estimation term and a wider LTC target curve.
+    # are trained, without the anchor, on the C4 data with loss weights for two row
+    # groups, a larger over-estimation term and a wider LTC target curve.
     - convert: *c4_convert
       trainer: *frozen_ft_trainer
       run:
         <<: *common_run_resume_model
-        binpacks: *frozen_ft_binpacks
+        binpacks: *c4_finetune_binpacks
         max_epochs: 10
         network-save-period: 0
         other_options:
@@ -767,6 +481,8 @@ training:
           dense-weight-decay: 0.0
           factorized-weight-decay: 0.0
           qp-asymmetry: 0.5
+          leela96-loss-weight: 3.0
+          bt6-game-loss-weight: 0.3
           target-mode: dual_pf
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
