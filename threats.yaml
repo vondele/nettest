@@ -306,16 +306,16 @@ trainer: &trainer
   owner: xu-shawn
   sha: eb5acfe88a0517133645218d74e0481e328543f0
 
-# Stockfish 358d1948 with the net of the step before the late head (nn-36f9fbc7c134)
+# Stockfish eddeb1ef with the net of the step before the late head (nn-36f9fbc7c134)
 reference_code: &reference_code
   owner: xu-shawn
-  sha: f7271c508119b0984676747bf89c94607197d30e
+  sha: 97184939d2779b6a843912221050d02023dc84c6
   target: profile-build
 
-# Stockfish 358d1948 with the late head
+# Stockfish eddeb1ef with the late head
 testing_code: &testing_code
   owner: xu-shawn
-  sha: 1478a431958c0c08e8fa8eecdcc5ec2de559a231
+  sha: b80d76f84d7dd5463c2465e67e218f2e2809685e
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -348,7 +348,7 @@ c4_convert: &c4_convert
 # second or a later move, stored after the layer stacks.
 late_trainer: &late_trainer
   owner: xu-shawn
-  sha: 9aaa3802c64eb09ff6424c2e97c411823660ab29
+  sha: 2328ff190e969149ef6ec652dc865d5e9002789e
 
 late_convert: &late_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -376,6 +376,7 @@ testing:
     binpack: official-stockfish/master-binpacks/fishpack32.binpack
     other_options:
       <<: *model_config
+      ft-hier-factors: false
       late-head: true
       count: 20000
   fastchess:
@@ -499,6 +500,5 @@ training:
           one-cycle-steps: 17408
           lambda-schedule-steps: 17408
           tree-sample-accept: 0.5
-          tree-pc-filter: false
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
