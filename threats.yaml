@@ -296,7 +296,7 @@ trainer: &trainer
 
 reference_code: &reference_code
   owner: xu-shawn
-  sha: 010bd8c755980513cd37ff7966ff8e44bf7a1c2c
+  sha: f7271c508119b0984676747bf89c94607197d30e
   target: profile-build
 
 testing_code: &testing_code
