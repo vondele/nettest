@@ -286,21 +286,22 @@ common_run_options: &common_run_options
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
+  tree-pc-filter: true
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  sha: eb5acfe88a0517133645218d74e0481e328543f0
 
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: 97184939d2779b6a843912221050d02023dc84c6
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -315,9 +316,16 @@ common_step: &common_step
 
 # C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
 # per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
+# JackYBT afe33bd plus the piece-count filter for search-tree samples.
 c4_trainer: &c4_trainer
-  owner: JackYBT
-  sha: afe33bd11b9a8cdf8e4f97b0f695f060c966fd82
+  owner: xu-shawn
+  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
+
+# The C4 trainer plus a learning-rate multiplier for the whole feature transformer
+# and loss weights for leela96 rows and BT6-labelled game rows.
+frozen_ft_trainer: &frozen_ft_trainer
+  owner: xu-shawn
+  sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -445,3 +453,40 @@ training:
           bt4-out-scaling: 379.98724077106635
           ltc-out-offset: 0.0
           ltc-out-scaling: 170.0
+
+    # Frozen feature transformer: 24,576 more steps in which only the layer stacks
+    # are trained, without the anchor, on the C4 data with loss weights for two row
+    # groups, a larger over-estimation term and a wider LTC target curve.
+    - convert: *c4_convert
+      trainer: *frozen_ft_trainer
+      run:
+        <<: *common_run_resume_model
+        binpacks: *c4_finetune_binpacks
+        max_epochs: 10
+        network-save-period: 0
+        other_options:
+          <<: *common_run_options
+          ft-hier-factors: false
+          batch-size: 65536
+          epoch-size: 161021952
+          seed: 42
+          compile-backend: inductor
+          lr: "3e-5"
+          lr-schedule: onecycle
+          one-cycle-steps: 24576
+          lambda-schedule-steps: 24576
+          ft-lr-mult: 0.0
+          threat-lr-mult: 0.5
+          virtual-ft-weight-decay: 0.0
+          dense-weight-decay: 0.0
+          factorized-weight-decay: 0.0
+          qp-asymmetry: 0.5
+          leela96-loss-weight: 3.0
+          bt6-game-loss-weight: 0.3
+          target-mode: dual_pf
+          out-offset: 289.1258344152218
+          out-scaling: 379.98724077106635
+          bt4-out-offset: 289.1258344152218
+          bt4-out-scaling: 379.98724077106635
+          ltc-out-offset: 0.0
+          ltc-out-scaling: 205.0
