@@ -225,6 +225,7 @@ model_config: &model_config
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
+  ft-hier-factors: true
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -268,6 +269,8 @@ common_run_options: &common_run_options
   out-offset: 366
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
+  lr-schedule: wsd
+  wsd-decay-pct: 0.45
   dense-weight-decay: 0.02
   lambda-cycle-jitter: true
   jitter-lambda-sample: 0.0035
@@ -279,7 +282,7 @@ common_run_options: &common_run_options
   lambda-cycle-delta: -0.3
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.32
-  ft-state-lr-share: 0.5
+  hier-virtual-lr-mult: 0.15
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
@@ -288,11 +291,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 601d55dbbb2a91e99bbf4b36e90a8df407f01927
-
-c4_trainer: &c4_trainer
-  owner: TonyCongqianWang
-  sha: d5d6cad68c1d8e49fff4d44676478111f5b0d854
+  sha: 1017f1f82dc1edb136f06476a92f0e49768d8d18
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -314,6 +313,20 @@ common_step: &common_step
   convert: *common_convert
   trainer: *trainer
 
+# C4 folds the hierarchical threat and pawn-pair factors into flat weights.
+c4_trainer: &c4_trainer
+  owner: TonyCongqianWang
+  sha: 4aff70ce1274acea91cb895429b504de89e8256b
+
+c4_convert: &c4_convert
+  binpack: official-stockfish/master-binpacks/fishpack32.binpack
+  checkpoint2nnue:
+    <<: *checkpoint2nnue_options
+    ft-hier-factors: false
+  optimize:
+    <<: *optimize_flags
+    ft-hier-factors: false
+
 common_run_resume_model: &common_run_resume_model
   repetitions: 1
   resume: previous_model
@@ -329,6 +342,7 @@ testing:
     binpack: official-stockfish/master-binpacks/fishpack32.binpack
     other_options:
       <<: *model_config
+      ft-hier-factors: false  # Crosscheck the final C4 checkpoint.
       count: 20000
   fastchess:
     code:
@@ -396,8 +410,8 @@ training:
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
 
-    # C4 uses the BT6 model's existing K14M9 factors and its own trainer.
-    - <<: *common_step
+    # C4 fine-tune on the K14M9 BT6 model.
+    - convert: *c4_convert
       trainer: *c4_trainer
       run:
         <<: *common_run_resume_model
@@ -406,10 +420,12 @@ training:
         network-save-period: 0
         other_options:
           <<: *common_run_options
+          ft-hier-factors: false
           batch-size: 65536
           seed: 42
           compile-backend: inductor
           lr: "1.5e-5"
+          lr-schedule: onecycle
           one-cycle-steps: 163840
           lambda-schedule-steps: 163840
           threat-lr-mult: 0.5
