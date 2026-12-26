@@ -122,8 +122,8 @@ finetune_binpacks: &finetune_binpacks
   - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
   - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
 
-# C4 fine-tune data: 14 BT4 + 10 BT6 game + 17 BT6 search-tree + 2 tablebase files,
-# plus the 6 fishtest LTC files listed 8 times each (91 entries).
+# C4 fine-tune data without BT6 labels: 23 BT4 game + 9 BT4 search-tree + 2 tablebase files,
+# the 8 BT4 random-move files listed 6 times each and the 6 fishtest LTC files 8 times each (130 entries).
 c4_finetune_binpacks: &c4_finetune_binpacks
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
@@ -139,33 +139,72 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
   - vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
   - vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_1.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-08-aug-2tb7p.v6.min.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/train-binpacks-bt6/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - vondele/linrock_relabel_2/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-08-aug-2tb7p.v6.min.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - vondele/linrock_relabel_2/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - xushawn/test80-bt4-relabel/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - xushawn/test80-bt4-relabel/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.000.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.001.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.002.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.003.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.004.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.005.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.006.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.007.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.008.relabel-BT4-tf13tune.v6.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.000.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.001.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.002.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.003.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.004.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.005.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.006.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
+  - xushawn/t80-randmove/t80-randmove.007.relabel-BT4-tf13tune.binpack
   - vondele/rescored/tb5dtm.binpack
   - vondele/rescored/tb6dtm.binpack
   - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
@@ -296,12 +335,12 @@ trainer: &trainer
 
 reference_code: &reference_code
   owner: xu-shawn
-  sha: 010bd8c755980513cd37ff7966ff8e44bf7a1c2c
+  sha: 97184939d2779b6a843912221050d02023dc84c6
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: 358d194869379c360bc59992efd73783fbd203ee
+  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
