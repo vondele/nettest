@@ -286,21 +286,23 @@ common_run_options: &common_run_options
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
+  tree-pc-filter: true
+  tree-eval-filter: true
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
   owner: xu-shawn
-  sha: 5bc6f29339bf82eb67d85f920f2cd390a1d575ff
+  sha: 4d4903b0eca987cf100225bab97201eb921896e6
 
 reference_code: &reference_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: xu-shawn
+  sha: 97184939d2779b6a843912221050d02023dc84c6
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -315,9 +317,10 @@ common_step: &common_step
 
 # C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
 # per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
+# JackYBT afe33bd plus the piece-count and eval filters for search-tree samples.
 c4_trainer: &c4_trainer
-  owner: JackYBT
-  sha: afe33bd11b9a8cdf8e4f97b0f695f060c966fd82
+  owner: xu-shawn
+  sha: 560b3c7dbb8f2a9d2ba61f37e20ba55d303e07a7
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
