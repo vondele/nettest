@@ -170,6 +170,11 @@ common_run_options: &common_run_options
   moe-dispatch: batch
   moe-eval-only-bias: true
   moe-bias-update-rate: 0.1
+  moe-bias-decay: 0.8  # Retain 80% of the previous bias before the EMA update.
+  moe-rank-interval: 65536
+  moe-rank-half-life: 8192
+  moe-compare-bias-multiplier: 0.0
+  moe-validation-bias-multipliers: "0.25,0.5,0.75,0.85"
   matmul-precision: &moe_precision high
   factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
@@ -216,7 +221,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 168cd78831f2e5886d9cd623c05f168b25de2884
+  sha: db36542d1f2230b9f068739860081d4efd0c1f59
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -281,7 +286,7 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Reuse the completed LR 0.7 checkpoint (step 9c79a3266254) when available.
+    # Start the dynamic ranking experiment from scratch.
     - <<: *common_step
       run:
         resume: none
@@ -294,13 +299,10 @@ training:
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Reuse the epoch 200 checkpoint (step db7080fc03b4).
-    - trainer:
-        <<: *trainer
-        sha: 2e51532f706303543f85f00c09b612b72e34d0a1
+    # Resume through epoch 200 and test full versus zero evaluation bias.
+    - <<: *common_step
       convert:
         <<: *common_convert
-        primary_eval_bias: 0.85
         compare_eval_bias: true
       run:
         <<: *common_run_resume_ckpt
@@ -311,26 +313,19 @@ training:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
-          moe-compare-bias-multiplier: 0.5
-          moe-validation-bias-multipliers: "0,0.75,0.85"
 
-    # Resume through epoch 600 and test both bias fractions on the same weights.
-    - trainer:
-        <<: *trainer
-        sha: 2e51532f706303543f85f00c09b612b72e34d0a1
-      convert:
-        <<: *common_convert
-        primary_eval_bias: 0.25
-        compare_eval_bias: true
-      run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 600
-        repetitions: 2
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-          fake-quant-warmup-steps: 255400
-          init-seed: 1
-          moe-compare-bias-multiplier: 0.5
-          moe-validation-bias-multipliers: "0,0.25,0.75,0.85"
+    # Optional continuation through epoch 600.
+    # - <<: *common_step
+    #   convert:
+    #     <<: *common_convert
+    #     compare_eval_bias: true
+    #   run:
+    #     <<: *common_run_resume_ckpt
+    #     binpacks: *training_binpacks
+    #     max_epochs: 600
+    #     repetitions: 2
+    #     network-save-period: 0
+    #     other_options:
+    #       <<: [*training_length_options, *common_run_options]
+    #       fake-quant-warmup-steps: 255400
+    #       init-seed: 1
