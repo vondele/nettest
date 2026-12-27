@@ -218,7 +218,7 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
 
 model_config: &model_config
-  features: Full_Threats+PP_3Wide+K32H3^
+  features: Full_Threats+PP_3Wide+PieceCounts+K32H3^
   l1: 1024
   l2: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
@@ -291,18 +291,18 @@ common_run_options: &common_run_options
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  owner: TonyCongqianWang
+  sha: 3ce5ededd6d1760b994585c11c66677c48ed3ad3
 
 reference_code: &reference_code
-  owner: xu-shawn
-  sha: 010bd8c755980513cd37ff7966ff8e44bf7a1c2c
-  target: profile-build
+  owner: official-stockfish
+  sha: bdd7e18ed883af61cb429931b0ee4e4a908ec05c
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: 358d194869379c360bc59992efd73783fbd203ee
-  target: profile-build
+  owner: TonyCongqianWang
+  sha: 394b78016ff53a569167ce94234d5cf2370759f7
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
@@ -313,13 +313,6 @@ common_convert: &common_convert
 common_step: &common_step
   convert: *common_convert
   trainer: *trainer
-
-# C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
-# per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
-# JackYBT afe33bd plus the piece-count filter for search-tree samples.
-c4_trainer: &c4_trainer
-  owner: xu-shawn
-  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
@@ -345,6 +338,7 @@ testing:
     binpack: official-stockfish/master-binpacks/fishpack32.binpack
     other_options:
       <<: *model_config
+      ft-hier-factors: false  # Crosscheck the final C4 checkpoint.
       count: 20000
   fastchess:
     code:
@@ -412,12 +406,9 @@ training:
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
 
-    # C4 fine-tune (nn-010925df405f.nnue, official-stockfish/Stockfish#7464)
-    # The trainer rebuilds the previous step's hierarchical .pt with flat FT
-    # factorizers and de-coalesces it, as scripts/c4_build_init.py did for the
-    # original run, which started from the released nn-f12a5c2e781c.nnue.
+    # C4 folds the hierarchical BT6 weights into flat factors.
     - convert: *c4_convert
-      trainer: *c4_trainer
+      trainer: *trainer
       run:
         <<: *common_run_resume_model
         binpacks: *c4_finetune_binpacks
@@ -439,7 +430,6 @@ training:
           factorized-weight-decay: 0.0
           anchor-wd: 2.0
           anchor-scope: partial
-          nnz-sparse-penalty: 0.002
           target-mode: dual_pf
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
