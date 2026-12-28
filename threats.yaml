@@ -353,16 +353,20 @@ testing:
     options:
       hash: 16
       max_rounds: 60000
-      tc: 10+0.1
+      tc: 80+0.8
     sprt:
       nElo_interval_midpoint: -0.25
       nElo_interval_width: 2
 
   reference:
     code: *reference_code
+    options:
+      - nodestime=60
   steps: last
   testing:
     code: *testing_code
+    options:
+      - nodestime=60
 
 training_length_options: &training_length_options
   one-cycle-steps: 4915200
