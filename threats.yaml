@@ -292,16 +292,16 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  sha: 20c4830601eff6a5bc49d2b5aba84642516df828
 
 reference_code: &reference_code
-  owner: xu-shawn
-  sha: 010bd8c755980513cd37ff7966ff8e44bf7a1c2c
+  owner: official-stockfish
+  sha: 288d1d9fddece1bad83f05e7415bd9010a7ba8bb
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: 358d194869379c360bc59992efd73783fbd203ee
+  sha: 288d1d9fddece1bad83f05e7415bd9010a7ba8bb
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -381,6 +381,7 @@ training:
         repetitions: 3
         other_options:
           <<: [*training_length_options, *common_run_options]
+          ft-chunk-l0: "2.5e-4"
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
@@ -394,6 +395,7 @@ training:
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
+          ft-chunk-l0: "2.5e-4"
 
     # BT6 fine-tune
     - <<: *common_step
@@ -405,6 +407,7 @@ training:
         network-save-period: 0
         other_options:
           <<: *common_run_options
+          ft-chunk-l0: "2.5e-4"
           batch-size: 65536
           lr: "1e-5"
           one-cycle-steps: 163840
