@@ -299,7 +299,7 @@ training:
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Resume through epoch 200 and test full versus zero evaluation bias.
+    # Reuse the completed epoch 200 checkpoint.
     - <<: *common_step
       convert:
         <<: *common_convert
@@ -314,18 +314,20 @@ training:
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Optional continuation through epoch 600.
-    # - <<: *common_step
-    #   convert:
-    #     <<: *common_convert
-    #     compare_eval_bias: true
-    #   run:
-    #     <<: *common_run_resume_ckpt
-    #     binpacks: *training_binpacks
-    #     max_epochs: 600
-    #     repetitions: 2
-    #     network-save-period: 0
-    #     other_options:
-    #       <<: [*training_length_options, *common_run_options]
-    #       fake-quant-warmup-steps: 255400
-    #       init-seed: 1
+    # Continue through epoch 600 and test full versus half evaluation bias.
+    - <<: *common_step
+      convert:
+        <<: *common_convert
+        compare_eval_bias: true
+      run:
+        <<: *common_run_resume_ckpt
+        binpacks: *training_binpacks
+        max_epochs: 600
+        repetitions: 2
+        network-save-period: 0
+        other_options:
+          <<: [*training_length_options, *common_run_options]
+          fake-quant-warmup-steps: 255400
+          init-seed: 1
+          moe-compare-bias-multiplier: 0.5
+          moe-validation-bias-multipliers: "0,0.25,0.75,0.85"
