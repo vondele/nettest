@@ -218,7 +218,7 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
 
 model_config: &model_config
-  features: Full_Threats+PP_3Wide+K32H3^
+  features: Full_Threats+PP_3Wide+Knight_MobCover+Knight_Blockade+Bishop_Triangle+K32H3^
   l1: 1024
   l2: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
@@ -292,17 +292,17 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  sha: 524e3d8fcd48eac7c3e1c699f41b818ebfaffe64
 
 reference_code: &reference_code
   owner: xu-shawn
-  sha: 97184939d2779b6a843912221050d02023dc84c6
-  target: profile-build
+  sha: c63c1799442bf9a0c14183f413b4fc05ad0cff53
+  target: build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
-  target: profile-build
+  owner: xu-shawn
+  sha: 2a802054492dbb53b995fed6ff6b7f5b3e1ae739
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
@@ -319,13 +319,13 @@ common_step: &common_step
 # JackYBT afe33bd plus the piece-count filter for search-tree samples.
 c4_trainer: &c4_trainer
   owner: xu-shawn
-  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
+  sha: 88ce8fe24084719574bd6ed86df5a204390bb74a
 
 # The C4 trainer plus a learning-rate multiplier for the whole feature transformer
 # and loss weights for leela96 rows and BT6-labelled game rows.
 frozen_ft_trainer: &frozen_ft_trainer
   owner: xu-shawn
-  sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
+  sha: 8c694a3921f9ea229d22e1aa9e2ebe30a679664f
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
