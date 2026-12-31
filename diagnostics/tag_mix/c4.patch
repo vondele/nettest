@@ -1,0 +1,26 @@
+--- a/lib/training_data_entry.h
++++ b/lib/training_data_entry.h
+@@ -53,1 +53,2 @@
+-        std::int16_t result;
++        std::int16_t result;
++        std::uint16_t report_file = UINT16_MAX;
+--- a/lib/parallel_dataloader.h
++++ b/lib/parallel_dataloader.h
+@@ -363,2 +363,3 @@
+             std::uint8_t source_kind = 0;
++            std::uint16_t report_file = UINT16_MAX;
+             void swap(FileChunk& other) noexcept
+@@ -367,2 +368,3 @@
+                 std::swap(source_kind, other.source_kind);
++                std::swap(report_file, other.report_file);
+             }
+@@ -708,3 +710,4 @@
+ 
+-                    FileChunk taggedChunk{std::move(chunk), m_fileSourceKinds[fileId]};
++                    FileChunk taggedChunk{std::move(chunk), m_fileSourceKinds[fileId],
++                                          static_cast<std::uint16_t>(fileId)};
+                     bool success = m_sharedChunkQueue.put(taggedChunk, [this]() {
+@@ -781,2 +784,3 @@
+                     e.source_kind = m_chunk.source_kind;
++                    e.report_file = m_chunk.report_file;
+                     if (m_counter) ++preskip_count;

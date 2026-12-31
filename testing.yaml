@@ -1,6 +1,83 @@
+# Loader smoke test only. Use each LTC file once and weight accepted rows.
 training_binpacks: &training_binpacks
-  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - vondele/rescored/tb5dtm.binpack
+  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
+  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
+  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
+  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
+  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
+  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
+  - bt4_game::vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_0.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.part_1.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-08-aug-2tb7p.v6.min.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_game::xushawn/train-binpacks-bt6/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - tablebase::vondele/rescored/tb5dtm.binpack
+  - tablebase::vondele/rescored/tb6dtm.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
+  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
+
+# Global update fractions. The checkpoint after 160 updates precedes
+# the transition. Leave two epochs for prefetched batches to drain.
+sources: &sources
+  bt4_game:
+    weights: "0.4:82.4,0.6:46"
+  bt4_leela96:
+    weights: "0.4:11.6,0.6:17"
+  bt6_tree:
+    weights: "0.4:6,0.6:8"
+    has_outcome: false
+    random_reject: 0.25
+    decoder_weight: 2
+  bt6_game:
+    weights: "0.4:0,0.6:20"
+  ltc:
+    weights: "0.4:0,0.6:9"
+    filter:
+      decided_score: 165
+  tablebase:
+    weights: 0.01
+    piece_count_filter: false
+    random_reject: 0
+    filter:
+      early_fen_skipping: -1
+      soft_early_fen_skipping: 0
+      filtered: false
+      wld_filtered: false
+      decided_score: 0
 
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
@@ -25,7 +102,7 @@ common_run_options: &common_run_options
   optimizer-name: adamw
   epoch-size: 10485760
   validation-size: 2621440
-  check-val-every-n-epoch: 10
+  check-val-every-n-epoch: 2
   batch-size: 131072
   <<: *model_config
   factorized-weight-decay: "4.0e-5"
@@ -66,13 +143,13 @@ common_run_options: &common_run_options
   threat-lr-mult: 0.32
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
-  tree-sample-accept: 0.12
+  source-steps: 400
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 986d3995137ea05f07a71d396ceb1f469db42172
+  owner: TonyCongqianWang
+  sha: 217ef1172dca8e67b1e9aba0a842648b08e46e86
 
 reference_code: &reference_code
   owner: official-stockfish
@@ -93,16 +170,6 @@ common_convert: &common_convert
 common_step: &common_step
   convert: *common_convert
   trainer: *trainer
-
-common_run_resume_model: &common_run_resume_model
-  repetitions: 1
-  resume: previous_model
-
-common_run_resume_ckpt: &common_run_resume_ckpt
-  <<: *common_run_resume_model
-  resume: previous_checkpoint
-
-# ----------------------------------------------------------
 
 testing:
   crosscheck:
@@ -135,42 +202,20 @@ training_length_options: &training_length_options
 
 training:
   steps:
-    # Pretraining
     - <<: *common_step
-      run:
+      run: &smoke
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 1
+        sources: *sources
+        max_epochs: 2
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
           fake-quant-warmup-steps: 255400
           init-seed: 1
 
-    # Finetuning
     - <<: *common_step
-      trainer: *trainer
       run:
-        <<: *common_run_resume_ckpt
-        binpacks: *training_binpacks
-        max_epochs: 1
-        network-save-period: 0
-        other_options:
-          <<: [*training_length_options, *common_run_options]
-
-    # BT6 fine-tune
-    - <<: *common_step
-      trainer: *trainer
-      run:
-        <<: *common_run_resume_model
-        binpacks: *training_binpacks
-        max_epochs: 1
-        network-save-period: 0
-        other_options:
-          <<: *common_run_options
-          batch-size: 65536
-          lr: "1e-5"
-          one-cycle-steps: 163840
-          lambda-schedule-steps: 163840
-          out-offset: 289.1258344152218
-          out-scaling: 379.98724077106635
+        <<: *smoke
+        resume: previous_checkpoint
+        max_epochs: 5
