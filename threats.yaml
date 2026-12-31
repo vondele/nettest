@@ -220,7 +220,11 @@ c4_finetune_binpacks: &c4_finetune_binpacks
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
   l1: 1024
+  # four subnets with their own hidden layers on the shared feature transformer; the engine
+  # evaluates one of them per node. Must match SubNets, L2 and L3 in Stockfish's nnue_architecture.h
+  num-subnets: 4
   l2: 32
+  l3: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
@@ -239,6 +243,7 @@ checkpoint2nnue_options: &checkpoint2nnue_options
 
 common_run_options: &common_run_options
   optimizer-name: adamw
+  subnet-loss-weight: 0.5
   epoch-size: 1073741824
   validation-size: 268435456
   check-val-every-n-epoch: 10
@@ -290,19 +295,25 @@ common_run_options: &common_run_options
   decided-score: 1000
   decided-accept: 0.3
 
+# official-stockfish/nnue-pytorch 17d9a8f plus the three commits of xu-shawn eb5acfe that are not in
+# master and --num-subnets, branch multinet
 trainer: &trainer
-  owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  owner: tsoj
+  sha: d7b214d54897daec63f2243f729c34d159361e62
 
+# The master our engine is based on: same search, and its default net is from the unchanged recipe.
 reference_code: &reference_code
-  owner: xu-shawn
-  sha: 97184939d2779b6a843912221050d02023dc84c6
-  target: profile-build
-
-testing_code: &testing_code
   owner: official-stockfish
-  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
-  target: profile-build
+  sha: 69c51ed57190ebea7076a33e1caa447cf8fcb9bf
+  target: build
+
+# official-stockfish/Stockfish 69c51ed plus subnets, branch multinet. Its default net does not fit the
+# architecture yet, so the bench of a profile-build would fail: both engines use the plain build until
+# there is a net to embed (nettest loads the tested net with the EvalFile option).
+testing_code: &testing_code
+  owner: tsoj
+  sha: 5968be5bfe18cf0086962d049f93509414b2fba8
+  target: build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
 common_convert: &common_convert
@@ -317,15 +328,17 @@ common_step: &common_step
 # C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
 # per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
 # JackYBT afe33bd plus the piece-count filter for search-tree samples.
+# Rebased on nnue-pytorch master, plus --num-subnets, branch multinet-c4.
 c4_trainer: &c4_trainer
-  owner: xu-shawn
-  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
+  owner: tsoj
+  sha: 807d3ac1f8cb1fa6c2b244273122b76dd037912f
 
 # The C4 trainer plus a learning-rate multiplier for the whole feature transformer
-# and loss weights for leela96 rows and BT6-labelled game rows.
+# and loss weights for leela96 rows and BT6-labelled game rows. Both are off by default,
+# so the same commit serves the C4 stage.
 frozen_ft_trainer: &frozen_ft_trainer
-  owner: xu-shawn
-  sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
+  owner: tsoj
+  sha: 807d3ac1f8cb1fa6c2b244273122b76dd037912f
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
