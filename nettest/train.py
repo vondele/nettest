@@ -478,6 +478,25 @@ def run_step(environment, current_sha, previous_sha):
     assert step["sha"] == current_sha
 
     nnue_pytorch_dir = ensure_trainer(step["trainer"])
+    if "tag_mix" in step["run"]:
+        from diagnostics.tag_mix.report import run_report
+
+        devices = environment.get("train", {}).get("devices", "0,")
+        world = max(1, sum(bool(d.strip()) for d in devices.split(",")))
+        csv_text = run_report(
+            step["run"], nnue_pytorch_dir / "data_loader", Path.cwd() / "data",
+            world, production_loader_workers(environment),
+        )
+        print(csv_text, end="", flush=True)
+        output = Path.cwd() / "scratch" / current_sha / "tag-mix.csv"
+        output.write_text(csv_text, encoding="utf-8")
+        cidir = Path.cwd() / "cidir"
+        if cidir.is_dir():
+            artifact = cidir / f"step_{current_sha}"
+            artifact.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(output, artifact / output.name)
+        return
+
     reached_end = run_trainer(
         environment, current_sha, previous_sha, step["run"], nnue_pytorch_dir
     )

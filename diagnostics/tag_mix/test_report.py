@@ -1,9 +1,14 @@
+import io
+import tempfile
 import unittest
-from collections import Counter
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
-from report import HERE, split_entry, summarize
+from diagnostics.tag_mix.report import HERE, split_entry, summarize
+from nettest.generate_pipeline import parse_recipe
 
 
 class TagMixTest(unittest.TestCase):
@@ -23,16 +28,36 @@ class TagMixTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             list(summarize(tags, ranks, 9))
 
-    def test_snapshot(self):
-        stages = yaml.safe_load((HERE / "mix.yaml").read_text())["stages"]
-        entries = [list(map(split_entry, s["binpacks"])) for s in stages.values()]
-        self.assertEqual(list(map(len, entries)), [60, 60, 60, 91, 91])
-        self.assertEqual(entries[0], entries[1])
-        self.assertEqual(entries[3], entries[4])
-        ltc = Counter(path for tag, path in entries[3] if tag == "ltc")
-        self.assertEqual(list(ltc.values()), [8] * 6)
-        for stage in stages.values():
-            self.assertTrue(stage["tree-pc-filter"])
-            self.assertEqual(stage["tree-sample-accept"], 0.12)
-            self.assertEqual(stage["decided-score"], 1000)
-            self.assertEqual(stage["decided-accept"], 0.3)
+    def test_ci_recipe(self):
+        recipe = yaml.safe_load((HERE.parents[1] / "testing.yaml").read_text())
+        production = yaml.safe_load((HERE.parents[1] / "threats.yaml").read_text())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            Path, "cwd", return_value=Path(tmp)
+        ), redirect_stdout(io.StringIO()):
+            pipeline, schedule, expanded = parse_recipe(
+                recipe, "environments/clariden.yaml"
+            )
+        self.assertEqual(len(schedule["train"]), 5)
+        self.assertEqual(schedule["test"], [])
+        self.assertNotIn("::", str(pipeline["ensureDataJob"]["script"]))
+        required = set()
+        for step, original in zip(
+            expanded["training"]["steps"], production["training"]["steps"], strict=True
+        ):
+            run = step["run"]
+            self.assertIn("tag_mix", run)
+            self.assertEqual(run["max_epochs"], 2)
+            self.assertEqual(step["trainer"], original["trainer"])
+            for key, value in run["other_options"].items():
+                self.assertEqual(value, original["run"]["other_options"][key])
+            files = [split_entry(x)[1] for x in run["binpacks"]]
+            self.assertEqual(files, original["run"]["binpacks"])
+            required.update(files)
+            job = pipeline[step["stage"] + "_rep_0_train"]
+            self.assertIn("step_" + step["sha"], job["artifacts"]["paths"])
+        downloaded = {
+            f"{entry['owner']}/{entry['repo']}/{file}"
+            for entry in schedule["data"]
+            for file in entry["filenames"]
+        }
+        self.assertEqual(downloaded, required)

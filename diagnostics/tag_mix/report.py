@@ -3,6 +3,7 @@
 import argparse
 import csv
 import ctypes as ct
+import io
 import os
 import runpy
 import shutil
@@ -33,7 +34,7 @@ def build(loader, dest):
     header = (dest / "lib/parallel_dataloader.h").read_text()
     patch = "c4.patch" if "inferSourceKind" in header else "main.patch"
     subprocess.run(
-        ["patch", "--batch", "--fuzz=0", "-p1", "-i", HERE / patch],
+        ["git", "apply", "--unidiff-zero", HERE / patch],
         cwd=dest,
         check=True,
         stdout=sys.stderr,
@@ -127,7 +128,7 @@ def measure(rank, world, workers, loader, lib, stage, paths):
         raise RuntimeError("Unable to create training stream")
     epochs = []
     try:
-        for epoch in range(2):
+        for epoch in range(stage["max_epochs"]):
             counts = (ct.c_uint64 * len(paths))()
             for step in range(steps):
                 if not api.count_batch(stream, batch, len(paths), counts):
@@ -142,7 +143,7 @@ def measure(rank, world, workers, loader, lib, stage, paths):
 
 def summarize(tags, ranks, expected):
     combined = Counter()
-    for epoch in range(2):
+    for epoch in range(len(ranks[0])):
         counts = Counter()
         for result in ranks:
             for tag, count in zip(tags, result[epoch]):
@@ -151,12 +152,55 @@ def summarize(tags, ranks, expected):
             raise RuntimeError("Unexpected global row count")
         combined.update(counts)
         yield epoch + 1, counts
-    yield "both", combined
+    yield "both" if len(ranks[0]) == 2 else "all", combined
+
+
+def run_report(run, loader, data, world, workers):
+    name = run["tag_mix"]
+    stage = dict(run["other_options"], max_epochs=run["max_epochs"])
+    tags, names = zip(*(split_entry(x) for x in run["binpacks"]))
+    paths = [data / path for path in names]
+    missing = {p for p in paths if not p.is_file()}
+    if missing:
+        raise FileNotFoundError(
+            f"{name}: missing {len(missing)} binpacks including {min(missing)}"
+        )
+    batch = stage["batch-size"]
+    if (
+        world < 1
+        or workers < 1
+        or batch % world
+        or len(paths) > 65535
+        or stage["max_epochs"] < 1
+    ):
+        raise ValueError(
+            "Check rank and worker counts, batch divisibility, file count and epochs"
+        )
+    print(f"Sampling {name}, {world} ranks, {workers} workers/rank", file=sys.stderr)
+    with tempfile.TemporaryDirectory() as tmp:
+        lib = build(loader, Path(tmp) / "cpp")
+        with ProcessPoolExecutor(world) as pool:
+            jobs = [
+                pool.submit(measure, rank, world, workers, loader, lib, stage, paths)
+                for rank in range(world)
+            ]
+            ranks = [job.result() for job in jobs]
+    expected = max(1, stage["epoch-size"] // batch) * batch
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["stage", "epoch", "tag", "rows", "total_rows", "percent"])
+    for epoch, counts in summarize(tags, ranks, expected):
+        total = sum(counts.values())
+        for tag, rows in sorted(counts.items()):
+            writer.writerow(
+                [name, epoch, tag, rows, total, f"{100 * rows / total:.6f}"]
+            )
+    return output.getvalue()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--recipe", type=Path, default=HERE / "mix.yaml")
+    parser.add_argument("--recipe", type=Path, default=HERE.parents[1] / "testing.yaml")
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument(
         "--trainers", type=Path, default=Path("scratch/packages/trainer")
@@ -167,57 +211,16 @@ def main():
         "--stage", action="append", help="Only run this stage (repeatable)"
     )
     args = parser.parse_args()
-    stages = yaml.safe_load(args.recipe.read_text())["stages"]
-    world = args.world_size
-    if world < 1 or args.workers < 1:
-        parser.error("world size and workers must be positive")
-    writer = csv.writer(sys.stdout)
-    writer.writerow(["stage", "epoch", "tag", "rows", "total_rows", "percent"])
-    with tempfile.TemporaryDirectory() as tmp:
-        libs = {}
-        for name in args.stage or stages:
-            stage = stages[name]
-            pin = stage["trainer"]
-            loader = args.trainers / pin / "nnue-pytorch/data_loader"
-            tags, names = zip(*(split_entry(x) for x in stage["binpacks"]))
-            paths = [args.data / path for path in names]
-            missing = {p for p in paths if not p.is_file()}
-            if missing:
-                parser.error(
-                    f"{name}: missing {len(missing)} binpacks including {min(missing)}"
-                )
-            batch = stage["batch-size"]
-            if batch % world or len(paths) > 65535:
-                parser.error("Check batch divisibility and file count")
-            if pin not in libs:
-                libs[pin] = build(loader, Path(tmp) / pin)
-            print(
-                f"Sampling {name} with {pin}, {world} ranks, {args.workers} workers/rank",
-                file=sys.stderr,
-            )
-            with ProcessPoolExecutor(world) as pool:
-                jobs = [
-                    pool.submit(
-                        measure,
-                        rank,
-                        world,
-                        args.workers,
-                        loader,
-                        libs[pin],
-                        stage,
-                        paths,
-                    )
-                    for rank in range(world)
-                ]
-                ranks = [job.result() for job in jobs]
-            expected = max(1, stage["epoch-size"] // batch) * batch
-            for epoch, counts in summarize(tags, ranks, expected):
-                total = sum(counts.values())
-                for tag, rows in sorted(counts.items()):
-                    writer.writerow(
-                        [name, epoch, tag, rows, total, f"{100 * rows / total:.6f}"]
-                    )
-            sys.stdout.flush()
+    steps = yaml.safe_load(args.recipe.read_text())["training"]["steps"]
+    stages = {step["run"]["tag_mix"]: step for step in steps}
+    for i, name in enumerate(args.stage or stages):
+        step = stages[name]
+        loader = args.trainers / step["trainer"]["sha"] / "nnue-pytorch/data_loader"
+        report = run_report(
+            step["run"], loader, args.data, args.world_size, args.workers
+        )
+        sys.stdout.write(report if i == 0 else report.partition("\n")[2])
+        sys.stdout.flush()
 
 
 if __name__ == "__main__":

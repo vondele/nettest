@@ -1,12 +1,23 @@
 # Measure the master recipe's data mix
 
-From the nettest root on a node with the production data and trainer cache, run
+Trigger [testing.yaml](../../testing.yaml) with this PR comment
+
+```text
+cscs-ci run RECIPE=testing
+```
+
+CI stages the data and pinned trainers. Each of the five jobs prints its CSV
+and publishes `step_<sha>/tag-mix.csv` as a job artifact. The jobs only consume
+loader batches. They skip training, network conversion and games. Each run
+starts fresh, even if an earlier pipeline has already produced a report.
+
+For a local run from the nettest root with the production data and trainer cache, use
 
 ```sh
 python diagnostics/tag_mix/report.py > tag-mix.csv
 ```
 
-This standalone diagnostic uses Python 3, PyYAML, GNU patch and a C++20 compiler.
+The local diagnostic uses Python 3, PyYAML, Git and a C++20 compiler.
 It expects uncompressed files under `data/` and each trusted trainer checkout at
 `scratch/packages/trainer/<sha>/nnue-pytorch/`. Change the roots with `--data`
 and `--trainers`. Defaults match the four ranks and 64 workers per rank in
@@ -15,7 +26,7 @@ Use `--stage c4 --stage frozen` to select individual stages. No GPU is required.
 Use the same storage and worker settings as training because read speed can
 affect file selection.
 
-[mix.yaml](mix.yaml) contains the loader inputs extracted from
+[testing.yaml](../../testing.yaml) contains the loader inputs extracted from
 [threats.yaml](https://github.com/vondele/nettest/blob/163fec24/threats.yaml).
 Keep every repeated path. The prefix in `tag::path` is only a CSV label.
 Bare paths count as `untagged`. The loader sees the original filenames and
@@ -33,4 +44,5 @@ Check the two epochs separately for startup effects. This measures loader
 output without model compute, validation, checkpoint restores or GPU backpressure.
 It cannot reproduce the timing of an individual historical training run.
 
-Run the unit tests from this directory with `python -m unittest test_report`.
+Run the unit tests from the nettest root with
+`python -m unittest discover -s diagnostics/tag_mix`.
