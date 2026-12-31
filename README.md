@@ -141,6 +141,12 @@ single training runs are hard-coded to run for 12h at most, to be compatible wit
 and remote execution, and repetitions ensure that max_epochs are nevertheless
 reached.
 
+Each step exports its net as an artifact. If the step trains with an
+`ema-decay`, it also exports a second net from the exponential moving average
+of the weights. The two nets are tested by separate jobs that run in parallel
+(`step_<n>_<sha>_test` and `step_<n>_<sha>_ema_test`). The next step always
+continues from the trained weights, not from their average.
+
 ### External Tools and Data
 
 The pipeline requires three main tools and can the recipes will specify which

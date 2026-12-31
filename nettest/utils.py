@@ -41,6 +41,39 @@ def final_path(recorded, sha):
     return recorded
 
 
+def net_variants(step):
+    """
+    The nets a training step exports: "net", the trained weights, and "ema",
+    their exponential moving average, if the step trains with an ema-decay.
+    """
+
+    ema_decay = step["run"].get("other_options", {}).get("ema-decay", 0)
+    return ["net", "ema"] if float(ema_decay) > 0 else ["net"]
+
+
+def load_final_net(sha, variant="net"):
+    """
+    The entry of a net (see net_variants) in scratch/<sha>/final.yaml, with
+    the paths as this run sees them.
+    """
+
+    final_yaml_file = Path.cwd() / "scratch" / sha / "final.yaml"
+    assert final_yaml_file.exists(), f"{final_yaml_file} does not exist"
+    with open(final_yaml_file) as f:
+        final = yaml.safe_load(f)
+
+    if variant != "net":
+        assert variant in final, f"Step {sha} did not export a net '{variant}'"
+        # both nets come from the same checkpoint
+        final = {"checkpoint": final["checkpoint"], **final[variant]}
+
+    for key in ("std_nnue", "checkpoint"):
+        final[key] = final_path(final[key], sha)
+        assert final[key].exists(), f"{final[key]} does not exist"
+
+    return final
+
+
 def reroot_path(recorded, base=None):
     """
     The recorded absolute path, as this run sees it. The path was recorded
