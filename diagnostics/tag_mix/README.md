@@ -1,9 +1,9 @@
 # Measure the master recipe's data mix
 
-Trigger [testing.yaml](../../testing.yaml) with this PR comment
+Trigger [baseline.yaml](baseline.yaml) with this PR comment
 
 ```text
-cscs-ci run RECIPE=testing
+cscs-ci run RECIPE=diagnostics/tag_mix/baseline
 ```
 
 CI stages the data and pinned trainers. Each of the five jobs prints its CSV
@@ -26,7 +26,7 @@ Use `--stage c4 --stage frozen` to select individual stages. No GPU is required.
 Use the same storage and worker settings as training because read speed can
 affect file selection.
 
-[testing.yaml](../../testing.yaml) contains the loader inputs extracted from
+[baseline.yaml](baseline.yaml) contains the loader inputs extracted from
 [threats.yaml](https://github.com/vondele/nettest/blob/163fec24/threats.yaml).
 Keep every repeated path. The prefix in `tag::path` is only a CSV label.
 Bare paths count as `untagged`. The loader sees the original filenames and

@@ -241,7 +241,7 @@ def generate_ensure_data(recipe, ci_yaml_out, schedule):
                 binpacks.add(step["convert"]["binpack"])
             if "run" in step and "binpacks" in step["run"]:
                 for binpack in step["run"]["binpacks"]:
-                    if "tag_mix" in step["run"]:
+                    if "tag_mix" in step["run"] or "sources" in step["run"]:
                         # Tags stay on the step for reporting, never on download paths.
                         binpack = binpack.split("::", 1)[-1]
                     binpacks.add(binpack)

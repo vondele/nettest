@@ -200,7 +200,7 @@ def run_report(run, loader, data, world, workers):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--recipe", type=Path, default=HERE.parents[1] / "testing.yaml")
+    parser.add_argument("--recipe", type=Path, default=HERE / "baseline.yaml")
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument(
         "--trainers", type=Path, default=Path("scratch/packages/trainer")

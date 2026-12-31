@@ -1,131 +1,5 @@
-# Loader-only extract of vondele/nettest@163fec24 threats.yaml. Keep order and duplicates.
+# Loader smoke test only. Use each LTC file once and weight accepted rows.
 training_binpacks: &training_binpacks
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test60-2021-11-nov-12tb7p.min-v2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test60-2021-12-dec-12tb7p.min-v2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test77-2021-12-dec-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test78-2022-01-to-05-jantomay-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test79-2022-04-apr-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test79-2022-05-may-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test78-2022-06-to-09-juntosep-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-06-jun-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-07-jul-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-08-aug-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-09-sep-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-10-oct-16tb7p.v6-dd.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-11-nov-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-01-jan-16tb7p.v6-sk20.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-02-feb-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-03-mar-2tb7p.v6-sk16.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-04-apr-2tb7p.v6-sk16.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-05-may-2tb7p.v6.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-08-aug-2tb7p.v6.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::xushawn/test80-bt4-relabel/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::xushawn/test80-bt4-relabel/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - tb5dtm::vondele/rescored/tb5dtm.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.000.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.001.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.002.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.003.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.004.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.005.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.006.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.007.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.008.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.009.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.010.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.011.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.012.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.013.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.014.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.015.relabel-BT4-tf13tune.binpack
-  - bt4_tree::xushawn/sf-searchtree-bt4/sf-searchtree-n200k.016.relabel-BT4-tf13tune.binpack
-
-finetune_binpacks: &finetune_binpacks
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_3.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_4.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/nodes5000pv2_UHO.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/wrongIsRight_nodes5000pv2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/multinet_pv-2_diff-100_nodes-5000.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/master-binpacks_relabel/dfrc_n5000.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_1.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_2.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_3.relabel-BT4-tf13tune.binpack
-  - bt4_leela96::vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_4.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test60-2021-11-nov-12tb7p.min-v2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test60-2021-12-dec-12tb7p.min-v2.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test77-2021-12-dec-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test78-2022-01-to-05-jantomay-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test79-2022-04-apr-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test79-2022-05-may-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test78-2022-06-to-09-juntosep-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-06-jun-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-07-jul-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-08-aug-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-09-sep-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-10-oct-16tb7p.v6-dd.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_1/test80-2022-11-nov-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-01-jan-16tb7p.v6-sk20.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-02-feb-16tb7p.v6-dd.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-03-mar-2tb7p.v6-sk16.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-04-apr-2tb7p.v6-sk16.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-05-may-2tb7p.v6.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-06-jun-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-07-jul-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-08-aug-2tb7p.v6.min.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-09-sep-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-10-oct-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt4_game::vondele/linrock_relabel_2/test80-2023-11-nov-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_game::xushawn/train-binpacks-bt6/test80-2023-12-dec-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_game::xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt4_game::xushawn/test80-bt4-relabel/test80-2024-02-feb-2tb7p.min-v2.v6.relabel-BT4-tf13tune.binpack
-  - tb5dtm::vondele/rescored/tb5dtm.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.001.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.002.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.003.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.004.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.005.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.006.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.007.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.008.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.009.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.010.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.011.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.012.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.013.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
-
-# C4 fine-tune data: 14 BT4 + 10 BT6 game + 17 BT6 search-tree + 2 tablebase files,
-# plus the 6 fishtest LTC files listed 8 times each (91 entries).
-c4_finetune_binpacks: &c4_finetune_binpacks
   - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
   - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_1.relabel-BT4-tf13tune.binpack
   - bt4_game::vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_2.relabel-BT4-tf13tune.binpack
@@ -167,50 +41,8 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.014.relabel-BT6-1024x24x32h-swa-7000000.binpack
   - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.015.relabel-BT6-1024x24x32h-swa-7000000.binpack
   - bt6_tree::xushawn/sf-searchtree-bt6/sf-searchtree-n200k.016.relabel-BT6-1024x24x32h-swa-7000000.binpack
-  - tb5dtm::vondele/rescored/tb5dtm.binpack
-  - tb6dtm::vondele/rescored/tb6dtm.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-a.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
-  - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
+  - tablebase::vondele/rescored/tb5dtm.binpack
+  - tablebase::vondele/rescored/tb6dtm.binpack
   - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
   - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-b.v6.binpack
   - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-10-c.v6.binpack
@@ -218,78 +50,172 @@ c4_finetune_binpacks: &c4_finetune_binpacks
   - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-b.v6.binpack
   - ltc::xushawn/fishtest-ltc-binpacks/ltc-2026-11-c.v6.binpack
 
-settings: &settings
+# Global update fractions. The checkpoint after 160 updates precedes
+# the transition. Leave two epochs for prefetched batches to drain.
+sources: &sources
+  bt4_game:
+    weights: "0.4:82.4,0.6:46"
+  bt4_leela96:
+    weights: "0.4:11.6,0.6:17"
+  bt6_tree:
+    weights: "0.4:6,0.6:8"
+    has_outcome: false
+    random_reject: 0.25
+    decoder_weight: 2
+  bt6_game:
+    weights: "0.4:0,0.6:20"
+  ltc:
+    weights: "0.4:0,0.6:9"
+    filter:
+      decided_score: 165
+  tablebase:
+    weights: 0.01
+    piece_count_filter: false
+    random_reject: 0
+    filter:
+      early_fen_skipping: -1
+      soft_early_fen_skipping: 0
+      filtered: false
+      wld_filtered: false
+      decided_score: 0
+
+model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
-  ls-keys: piececount:queen:pawnhalf:manyoffi
-  epoch-size: 1073741824
+  l1: 1024
+  l2: 32
+  ls-keys: "piececount:queen:pawnhalf:manyoffi"
+  ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
+  ls-remap-min: 50
+
+optimize_flags: &optimize_flags
+  <<: *model_config
+  ft-optimize-count: 100000
+  ft-optimize: true
+  compression: none
+
+checkpoint2nnue_options: &checkpoint2nnue_options
+  <<: *model_config
+  compression: none
+
+common_run_options: &common_run_options
+  optimizer-name: adamw
+  epoch-size: 10485760
+  validation-size: 2621440
+  check-val-every-n-epoch: 2
   batch-size: 131072
+  <<: *model_config
+  factorized-weight-decay: "4.0e-5"
   random-fen-skipping: 3
   early-fen-skipping: 18
   soft-early-fen_skipping: 32
-  pc-y0: -0.2
+  pc-y0: -0.20
   pc-y1: 0.45
   pc-y2: 1.0
   pc-y3: 0.95
   pc-y4: 0.75
-  ply-x1: 0.0
+  ply-x1: 0.00
   ply-y1: 0.025
   ply-x2: 22.0
   ply-y2: 0.05
   ply-x3: 25.5
-  ply-y3: 0.2
+  ply-y3: 0.20
   ply-x4: 29.5
-  ply-y4: 0.8
-  tree-sample-accept: 0.12
-  tree-pc-filter: true
+  ply-y4: 0.80
+  pow-exp: 2.4340402395048404
+  qp-asymmetry: 0.22866886710086187
+  in-scaling: 295.6539508488627
+  out-scaling: 228
+  in-offset: 285.2706341467852
+  out-offset: 366
+  one-cycle-warmup-pct: 0.05
+  one-cycle-final-div: "1e3"
+  dense-weight-decay: 0.02
+  lambda-cycle-jitter: true
+  jitter-lambda-sample: 0.0035
+  jitter-lambda-batch: 0.0070
+  jitter-decay-lambda-batch: 0.999
+  start-lambda: 1.0
+  end-lambda: 1.0
+  lambda-cycle-warmup-pct: 0.25
+  lambda-cycle-delta: -0.3
+  ft-bucket-lr-mult: 0.25
+  threat-lr-mult: 0.32
+  ft-weight-decay: 0.02
+  virtual-ft-weight-decay: 0.02
+  source-steps: 400
   decided-score: 1000
   decided-accept: 0.3
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  owner: TonyCongqianWang
+  sha: 217ef1172dca8e67b1e9aba0a842648b08e46e86
 
-# Each job counts two epochs of returned batches using a fresh loader.
-# There is no model, checkpoint, conversion or match stage.
+reference_code: &reference_code
+  owner: official-stockfish
+  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  target: profile-build
+
+testing_code: &testing_code
+  owner: official-stockfish
+  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  target: profile-build
+
+# --- Grouped Structure Anchors for Redundancy Reduction ---
+common_convert: &common_convert
+  binpack: official-stockfish/master-binpacks/fishpack32.binpack
+  checkpoint2nnue: *checkpoint2nnue_options
+  optimize: *optimize_flags
+
+common_step: &common_step
+  convert: *common_convert
+  trainer: *trainer
+
+testing:
+  crosscheck:
+    binpack: official-stockfish/master-binpacks/fishpack32.binpack
+    other_options:
+      <<: *model_config
+      count: 20000
+  fastchess:
+    code:
+      owner: Disservin
+      sha: 60d7a7a26c6b0582a15c112fb29a1829bef2adb3
+    options:
+      hash: 16
+      max_rounds: 1000
+      tc: 10+0.1
+    sprt:
+      nElo_interval_midpoint: -0.25
+      nElo_interval_width: 2
+
+  reference:
+    code: *reference_code
+  steps: last
+  testing:
+    code: *testing_code
+
+training_length_options: &training_length_options
+  one-cycle-steps: 4915200
+  lambda-schedule-steps: 4593750
+  lr: "0.4e-3"
+
 training:
   steps:
-    - trainer: *trainer
-      run: &main
-        tag_mix: pretrain
+    - <<: *common_step
+      run: &smoke
         resume: none
-        max_epochs: 2
         binpacks: *training_binpacks
-        other_options: *settings
-
-    - trainer: *trainer
-      run:
-        <<: *main
-        tag_mix: continued
-        resume: previous_checkpoint
-
-    - trainer: *trainer
-      run: &finetune
-        tag_mix: bt6
-        resume: previous_model
+        sources: *sources
         max_epochs: 2
-        binpacks: *finetune_binpacks
-        other_options: &small_batch
-          <<: *settings
-          batch-size: 65536
-
-    - trainer:
-        owner: xu-shawn
-        sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
-      run: &c4
-        <<: *finetune
-        tag_mix: c4
-        binpacks: *c4_finetune_binpacks
-
-    - trainer:
-        owner: xu-shawn
-        sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
-      run:
-        <<: *c4
-        tag_mix: frozen
+        network-save-period: 0
         other_options:
-          <<: *small_batch
-          epoch-size: 161021952
+          <<: [*training_length_options, *common_run_options]
+          fake-quant-warmup-steps: 255400
+          init-seed: 1
+
+    - <<: *common_step
+      run:
+        <<: *smoke
+        resume: previous_checkpoint
+        max_epochs: 5

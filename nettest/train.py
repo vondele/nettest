@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import shutil
@@ -224,6 +225,18 @@ def run_data_report(current_sha, run, nnue_pytorch_dir, environment):
     (root_dir / "data_report.log").write_text("".join(output), encoding="utf-8")
 
 
+def training_inputs(run, data_dir):
+    """Keep tag prefixes on trainer arguments only."""
+    if "sources" not in run:
+        return [str(data_dir / path) for path in run["binpacks"]]
+    inputs = []
+    for item in run["binpacks"]:
+        tag, sep, path = item.rpartition("::")
+        inputs.append(f"{tag}{sep}{data_dir / path}")
+    inputs.append("--sources=" + json.dumps(run["sources"], separators=(",", ":")))
+    return inputs
+
+
 def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
     """
     Run the training recipe for this step
@@ -233,6 +246,8 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
 
     # first check all binpacks are available in non-compressed form
     for binpack in run["binpacks"]:
+        if "sources" in run:
+            binpack = binpack.split("::", 1)[-1]
         full_path = data_dir / binpack
         # check if it is available in compressed form, and uncompress as needed
         if not full_path.exists():
@@ -244,7 +259,8 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
                 assert False, f"The following binpack could not be found: {binpack}"
 
     # run the optional data-distribution report synchronously before training
-    run_data_report(current_sha, run, nnue_pytorch_dir, environment)
+    if "sources" not in run:
+        run_data_report(current_sha, run, nnue_pytorch_dir, environment)
 
     # some architecture specific options
     run_env = os.environ.copy()
@@ -271,8 +287,7 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
     else:
         cmd = ["python", "-u", "train.py"]
 
-    for binpack in run["binpacks"]:
-        cmd.append(str(data_dir / binpack))
+    cmd.extend(training_inputs(run, data_dir))
 
     if "train" in environment and "threads" in environment["train"]:
         num_threads = environment["train"]["threads"]

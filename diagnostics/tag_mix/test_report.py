@@ -29,7 +29,7 @@ class TagMixTest(unittest.TestCase):
             list(summarize(tags, ranks, 9))
 
     def test_ci_recipe(self):
-        recipe = yaml.safe_load((HERE.parents[1] / "testing.yaml").read_text())
+        recipe = yaml.safe_load((HERE / "baseline.yaml").read_text())
         production = yaml.safe_load((HERE.parents[1] / "threats.yaml").read_text())
         with tempfile.TemporaryDirectory() as tmp, patch.object(
             Path, "cwd", return_value=Path(tmp)
