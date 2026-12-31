@@ -300,7 +300,7 @@ common_run_options: &common_run_options
 
 trainer: &trainer
   owner: TonyCongqianWang
-  sha: 4fe7ac157ec97af4a14944ffb7b6c94d13ef96e5
+  sha: c57458da0283a532dbf582af3f339df30fd72b94
 
 # master with the net of the recipe without the ensemble
 reference_code: &reference_code
