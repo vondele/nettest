@@ -331,14 +331,14 @@ common_step: &common_step
 # Rebased on nnue-pytorch master, plus --num-subnets, branch multinet-c4.
 c4_trainer: &c4_trainer
   owner: tsoj
-  sha: 919a3b1444b3171832bbb059e39bbd42c0af6069
+  sha: e49f234fdcf5d3a5e58b682858d210a942c2a392
 
 # The C4 trainer plus a learning-rate multiplier for the whole feature transformer
 # and loss weights for leela96 rows and BT6-labelled game rows. Both are off by default,
 # so the same commit serves the C4 stage.
 frozen_ft_trainer: &frozen_ft_trainer
   owner: tsoj
-  sha: 919a3b1444b3171832bbb059e39bbd42c0af6069
+  sha: e49f234fdcf5d3a5e58b682858d210a942c2a392
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
