@@ -6,7 +6,7 @@ import argparse
 import os
 from pathlib import Path
 from collections import defaultdict
-from .utils import MyDumper, final_path
+from .utils import MyDumper, final_path, net_variants
 from .meta_recipe import expand_meta_recipe
 
 
@@ -368,17 +368,6 @@ def generate_testing_stage(
             continue
 
         testing_sha = step["sha"]
-        task = f"python -u -m nettest.test {envarg} {test_config_sha} {testing_sha}"
-
-        job = generate_job_base()
-        job["stage"] = "testing"
-        job["script"] = ["cd /workspace/", "ln -s $CI_PROJECT_DIR ./cidir"]
-        job["script"].append(task)
-
-        job["artifacts"] = {
-            "expire_in": "1 month",
-            "paths": [f"test_{test_config_sha}_result"],
-        }
 
         # Establish explicit DAG dependencies to bypass stage wait times
         needs = []
@@ -388,17 +377,37 @@ def generate_testing_stage(
         if testing_sha in training_jobs_by_sha:
             needs.extend(training_jobs_by_sha[testing_sha])
 
-        if needs:
-            job["needs"] = needs
+        # the nets of a step are tested by jobs that run in parallel
+        for variant in net_variants(step):
+            is_net = variant == "net"
+            variantarg = "" if is_net else f" --variant {variant}"
 
-        ci_yaml_out[f"step_{step_number}_{testing_sha}_test"] = job
+            job = generate_job_base()
+            job["stage"] = "testing"
+            job["script"] = [
+                "cd /workspace/",
+                "ln -s $CI_PROJECT_DIR ./cidir",
+                f"python -u -m nettest.test {envarg} {test_config_sha} {testing_sha}{variantarg}",
+            ]
 
-        schedule["test"].append(
-            {
-                "test_config_sha": test_config_sha,
-                "testing_sha": testing_sha,
+            job["artifacts"] = {
+                "expire_in": "1 month",
+                "paths": [f"test_{test_config_sha}_result"],
             }
-        )
+
+            if needs:
+                job["needs"] = list(needs)
+
+            name = f"step_{step_number}_{testing_sha}"
+            ci_yaml_out[f"{name}_test" if is_net else f"{name}_{variant}_test"] = job
+
+            schedule["test"].append(
+                {
+                    "test_config_sha": test_config_sha,
+                    "testing_sha": testing_sha,
+                    "variant": variant,
+                }
+            )
 
         step_number -= 1
 

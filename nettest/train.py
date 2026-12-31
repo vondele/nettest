@@ -13,6 +13,7 @@ from .utils import (
     flatten_cmd,
     github_repo_url,
     net_url,
+    net_variants,
 )
 from .default_environment import get_default_environment
 import uuid
@@ -359,9 +360,94 @@ def run_trainer(environment, current_sha, previous_sha, run, nnue_pytorch_dir):
         return False
 
 
-def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
+def export_net(
+    environment, current_sha, convert, nnue_pytorch_dir, checkpoint, variant
+):
     """
-    Convert the final checkpoint into a .nnue and a .pt
+    Convert one net of the final checkpoint (see net_variants) into an optimized
+    .nnue, and publish it as an artifact. Returns its description for final.yaml.
+    """
+
+    # the file names of the trained weights stay as they are without variants
+    suffix = "" if variant == "net" else f"_{variant}"
+    nnue = checkpoint.with_name(f"{checkpoint.stem}{suffix}.nnue")
+
+    # run the conversion to nnue, no optimization here
+    if "optimize" in convert:
+        destination = checkpoint.parent / f"nonopt{suffix}.nnue"
+    else:
+        destination = nnue
+
+    cmd = [
+        "python",
+        "-u",
+        "serialize.py",
+        f"{checkpoint}",
+        f"{destination}",
+    ]
+    if variant == "ema":
+        cmd.append("--ema")
+    cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
+    execute(f"Convert to nnue ({variant})", cmd, nnue_pytorch_dir, False)
+
+    # optimize as a second step (see https://github.com/official-stockfish/nnue-pytorch/issues/322)
+    if "optimize" in convert:
+        assert "binpack" in convert, "optimize on conversion, requires binpack entry"
+        binpack = Path.cwd() / "data" / convert["binpack"]
+        if "train" in environment and "devices" in environment["train"]:
+            device = [
+                int(x) for x in environment["train"]["devices"].rstrip(",").split(",")
+            ][0]
+        else:
+            device = "0"
+        cmd = [
+            "python",
+            "-u",
+            "serialize.py",
+            f"{destination}",
+            f"{nnue}",
+            f"--ft_optimize_data={binpack}",
+            f"--device={device}",
+        ]
+        cmd = cmd + flatten_cmd(convert["optimize"])
+        execute(f"Optimize nnue ({variant})", cmd, nnue_pytorch_dir, False)
+
+    # get sha
+    sha = sha256sum(nnue)
+    sha_short = sha[:12]
+    short_nnue = f"nn-{sha_short}.nnue"
+    std_nnue = nnue.parent / short_nnue
+    shutil.copyfile(nnue, std_nnue)
+    print(f"Last nnue ({variant}) for step {current_sha} is {short_nnue}")
+    print(f"nnue available as {std_nnue}")
+
+    # store as an artifact for this run
+    cidir = Path.cwd() / "cidir"
+    if not cidir.is_dir():
+        raise RuntimeError(
+            f"The CI checkout directory {cidir} is unavailable - the runner "
+            "slot was likely recycled during this job."
+        )
+    artifact_dir = cidir / f"step_{current_sha}"
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    artifact_nnue = artifact_dir / short_nnue
+    shutil.copyfile(nnue, artifact_nnue)
+    print(f"nnue available as artifact step_{current_sha}")
+
+    artifact_url = net_url(current_sha, short_nnue)
+    print(f"Net download, {variant} (live at job end): {artifact_url}")
+
+    return {
+        "short_nnue": f"{short_nnue}",
+        "std_nnue": f"{std_nnue}",
+        "artifact_url": artifact_url,
+    }
+
+
+def run_conversion(environment, current_sha, convert, nnue_pytorch_dir, variants):
+    """
+    Convert the final checkpoint into a .pt, for the next step, and a .nnue
+    for each variant
     """
 
     root_dir = Path.cwd() / "scratch" / current_sha / "run"
@@ -381,80 +467,17 @@ def run_conversion(environment, current_sha, convert, nnue_pytorch_dir):
     cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
     execute("Convert to pt", cmd, nnue_pytorch_dir, False)
 
-    # run the conversion to nnue, no optimization here
-    if "optimize" in convert:
-        destination = checkpoint.parent / "nonopt.nnue"
-    else:
-        destination = checkpoint.with_suffix(".nnue")
-
-    cmd = [
-        "python",
-        "-u",
-        "serialize.py",
-        f"{checkpoint}",
-        f"{destination}",
-    ]
-    cmd = cmd + flatten_cmd(convert["checkpoint2nnue"])
-    execute("Convert to nnue", cmd, nnue_pytorch_dir, False)
-
-    # optimize as a second step (see https://github.com/official-stockfish/nnue-pytorch/issues/322)
-    if "optimize" in convert:
-        assert "binpack" in convert, "optimize on conversion, requires binpack entry"
-        binpack = Path.cwd() / "data" / convert["binpack"]
-        source = destination
-        nnue = checkpoint.with_suffix(".nnue")
-        if "train" in environment and "devices" in environment["train"]:
-            device = [
-                int(x) for x in environment["train"]["devices"].rstrip(",").split(",")
-            ][0]
-        else:
-            device = "0"
-        cmd = [
-            "python",
-            "-u",
-            "serialize.py",
-            f"{source}",
-            f"{nnue}",
-            f"--ft_optimize_data={binpack}",
-            f"--device={device}",
-        ]
-        cmd = cmd + flatten_cmd(convert["optimize"])
-        execute("Optimize nnue", cmd, nnue_pytorch_dir, False)
-    else:
-        nnue = destination
-
-    # get sha
-    sha = sha256sum(nnue)
-    sha_short = sha[:12]
-    short_nnue = f"nn-{sha_short}.nnue"
-    std_nnue = nnue.parent / short_nnue
-    shutil.copyfile(nnue, std_nnue)
-    print(f"Last nnue for step {current_sha} is {short_nnue}")
-    print(f"nnue available as {std_nnue}")
-
-    # store as an artifact for this run
-    cidir = Path.cwd() / "cidir"
-    if not cidir.is_dir():
-        raise RuntimeError(
-            f"The CI checkout directory {cidir} is unavailable - the runner "
-            "slot was likely recycled during this job."
+    nets = {
+        variant: export_net(
+            environment, current_sha, convert, nnue_pytorch_dir, checkpoint, variant
         )
-    artifact_dir = cidir / f"step_{current_sha}"
-    artifact_dir.mkdir(parents=True, exist_ok=True)
-    artifact_nnue = artifact_dir / short_nnue
-    shutil.copyfile(nnue, artifact_nnue)
-    print(f"nnue available as artifact step_{current_sha}")
-
-    final_file = Path.cwd() / "scratch" / current_sha / "final.yaml"
-    artifact_url = net_url(current_sha, short_nnue)
-    print(f"Net download (live at job end): {artifact_url}")
-    final = {
-        "short_nnue": f"{short_nnue}",
-        "std_nnue": f"{std_nnue}",
-        "checkpoint": f"{checkpoint}",
-        "artifact_url": artifact_url,
+        for variant in variants
     }
 
+    # the trained weights at the top level, other variants under their name
+    final = {**nets.pop("net"), "checkpoint": f"{checkpoint}", **nets}
+
+    final_file = Path.cwd() / "scratch" / current_sha / "final.yaml"
     with Path(final_file).open(mode="w", encoding="utf-8") as f:
         yaml.dump(final, f, Dumper=MyDumper, default_flow_style=False, width=300)
 
@@ -488,6 +511,7 @@ def run_step(environment, current_sha, previous_sha):
             current_sha,
             step["convert"],
             nnue_pytorch_dir,
+            net_variants(step),
         )
 
     return

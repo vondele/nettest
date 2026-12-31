@@ -1,6 +1,29 @@
+# Smoke test of threats.yaml: the same steps with the same options, but few and
+# short epochs (unittests/recipes_test.py compares the two). Each step has a file
+# of every kind that its counterpart uses, all of them files of threats.yaml.
+#
+# The first epochs of a step are slow: they compile and start the data loader. The
+# it/s of the last epoch of a step tell the speed to expect of threats.yaml.
 training_binpacks: &training_binpacks
   - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
+  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
   - vondele/rescored/tb5dtm.binpack
+  - xushawn/sf-searchtree-bt4/sf-searchtree-n200k.000.relabel-BT4-tf13tune.binpack
+
+finetune_binpacks: &finetune_binpacks
+  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
+  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
+  - vondele/rescored/tb5dtm.binpack
+  - xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
+
+c4_finetune_binpacks: &c4_finetune_binpacks
+  - vondele/from_kaggle_2_relabel/T60T70wIsRightFarseerT60T74T75T76.split_0.relabel-BT4-tf13tune.binpack
+  - vondele/from_kaggle_1_relabel/leela96-filt-v2.min.split_0.relabel-BT4-tf13tune.binpack
+  - vondele/rescored/tb5dtm.binpack
+  - xushawn/train-binpacks-bt6/test80-2024-01-jan-2tb7p.min-v2.v6.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - xushawn/sf-searchtree-bt6/sf-searchtree-n200k.000.relabel-BT6-1024x24x32h-swa-7000000.binpack
+  - xushawn/fishtest-ltc-binpacks/ltc-2026-10-a.v6.binpack
 
 model_config: &model_config
   features: Full_Threats+PP_3Wide+K32H3^
@@ -8,8 +31,10 @@ model_config: &model_config
   l2: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  ls-ensemble: 4
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
+  ft-hier-factors: true
 
 optimize_flags: &optimize_flags
   <<: *model_config
@@ -23,9 +48,9 @@ checkpoint2nnue_options: &checkpoint2nnue_options
 
 common_run_options: &common_run_options
   optimizer-name: adamw
-  epoch-size: 10485760
+  epoch-size: 167772160
   validation-size: 2621440
-  check-val-every-n-epoch: 10
+  check-val-every-n-epoch: 3
   batch-size: 131072
   <<: *model_config
   factorized-weight-decay: "4.0e-5"
@@ -53,6 +78,8 @@ common_run_options: &common_run_options
   out-offset: 366
   one-cycle-warmup-pct: 0.05
   one-cycle-final-div: "1e3"
+  lr-schedule: wsd
+  wsd-decay-pct: 0.45
   dense-weight-decay: 0.02
   lambda-cycle-jitter: true
   jitter-lambda-sample: 0.0035
@@ -64,24 +91,28 @@ common_run_options: &common_run_options
   lambda-cycle-delta: -0.3
   ft-bucket-lr-mult: 0.25
   threat-lr-mult: 0.32
+  hier-virtual-lr-mult: 0.15
   ft-weight-decay: 0.02
   virtual-ft-weight-decay: 0.02
   tree-sample-accept: 0.12
+  tree-pc-filter: true
   decided-score: 1000
   decided-accept: 0.3
+  ls-bagging-fraction: 0.8
+  ema-decay: 0.999
 
 trainer: &trainer
-  owner: official-stockfish
-  sha: 986d3995137ea05f07a71d396ceb1f469db42172
+  owner: TonyCongqianWang
+  sha: d76e2fb088d6d2ac7736bf19b1efd700be242cf6
 
 reference_code: &reference_code
   owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  sha: 69c51ed57190ebea7076a33e1caa447cf8fcb9bf
   target: profile-build
 
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: a0eb0b756ebfe98d6c1e81af3f48701c7f052851
+  owner: TonyCongqianWang
+  sha: 750c05075e58397ddd540b63c955f1e422320847
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -93,6 +124,16 @@ common_convert: &common_convert
 common_step: &common_step
   convert: *common_convert
   trainer: *trainer
+
+# The fine-tuning from the C4 stage on uses flat (non-hierarchical) FT factorizers.
+c4_convert: &c4_convert
+  binpack: official-stockfish/master-binpacks/fishpack32.binpack
+  checkpoint2nnue:
+    <<: *checkpoint2nnue_options
+    ft-hier-factors: false
+  optimize:
+    <<: *optimize_flags
+    ft-hier-factors: false
 
 common_run_resume_model: &common_run_resume_model
   repetitions: 1
@@ -110,6 +151,7 @@ testing:
     other_options:
       <<: *model_config
       count: 20000
+      max-error: 5
   fastchess:
     code:
       owner: Disservin
@@ -124,13 +166,14 @@ testing:
 
   reference:
     code: *reference_code
-  steps: last
+  # the last steps with hierarchical and with flat FT factorizers
+  steps: "3,5"
   testing:
     code: *testing_code
 
 training_length_options: &training_length_options
-  one-cycle-steps: 4915200
-  lambda-schedule-steps: 4593750
+  one-cycle-steps: 15360
+  lambda-schedule-steps: 14355
   lr: "0.4e-3"
 
 training:
@@ -140,11 +183,11 @@ training:
       run:
         resume: none
         binpacks: *training_binpacks
-        max_epochs: 1
+        max_epochs: 6
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
-          fake-quant-warmup-steps: 255400
+          fake-quant-warmup-steps: 800
           init-seed: 1
 
     # Finetuning
@@ -153,7 +196,7 @@ training:
       run:
         <<: *common_run_resume_ckpt
         binpacks: *training_binpacks
-        max_epochs: 1
+        max_epochs: 12
         network-save-period: 0
         other_options:
           <<: [*training_length_options, *common_run_options]
@@ -163,14 +206,80 @@ training:
       trainer: *trainer
       run:
         <<: *common_run_resume_model
-        binpacks: *training_binpacks
-        max_epochs: 1
+        binpacks: *finetune_binpacks
+        max_epochs: 6
         network-save-period: 0
         other_options:
           <<: *common_run_options
           batch-size: 65536
           lr: "1e-5"
-          one-cycle-steps: 163840
-          lambda-schedule-steps: 163840
+          one-cycle-steps: 15360
+          lambda-schedule-steps: 15360
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
+
+    # C4 fine-tune
+    - convert: *c4_convert
+      trainer: *trainer
+      run:
+        <<: *common_run_resume_model
+        binpacks: *c4_finetune_binpacks
+        max_epochs: 6
+        network-save-period: 0
+        other_options:
+          <<: *common_run_options
+          ft-hier-factors: false
+          batch-size: 65536
+          seed: 42
+          compile-backend: inductor
+          lr: "1.5e-5"
+          lr-schedule: onecycle
+          one-cycle-steps: 15360
+          lambda-schedule-steps: 15360
+          threat-lr-mult: 0.5
+          virtual-ft-weight-decay: 0.0
+          dense-weight-decay: 0.0
+          factorized-weight-decay: 0.0
+          anchor-wd: 2.0
+          anchor-scope: partial
+          target-mode: dual_pf
+          out-offset: 289.1258344152218
+          out-scaling: 379.98724077106635
+          bt4-out-offset: 289.1258344152218
+          bt4-out-scaling: 379.98724077106635
+          ltc-out-offset: 0.0
+          ltc-out-scaling: 170.0
+
+    # Frozen feature transformer
+    - convert: *c4_convert
+      trainer: *trainer
+      run:
+        <<: *common_run_resume_model
+        binpacks: *c4_finetune_binpacks
+        max_epochs: 6
+        network-save-period: 0
+        other_options:
+          <<: *common_run_options
+          ft-hier-factors: false
+          batch-size: 65536
+          seed: 42
+          compile-backend: inductor
+          lr: "3e-5"
+          lr-schedule: onecycle
+          one-cycle-steps: 15360
+          lambda-schedule-steps: 15360
+          ft-lr-mult: 0.0
+          threat-lr-mult: 0.5
+          virtual-ft-weight-decay: 0.0
+          dense-weight-decay: 0.0
+          factorized-weight-decay: 0.0
+          qp-asymmetry: 0.5
+          leela96-loss-weight: 3.0
+          bt6-game-loss-weight: 0.3
+          target-mode: dual_pf
+          out-offset: 289.1258344152218
+          out-scaling: 379.98724077106635
+          bt4-out-offset: 289.1258344152218
+          bt4-out-scaling: 379.98724077106635
+          ltc-out-offset: 0.0
+          ltc-out-scaling: 205.0

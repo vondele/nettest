@@ -223,6 +223,9 @@ model_config: &model_config
   l2: 32
   ls-keys: "piececount:queen:pawnhalf:manyoffi"
   ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  # four sets of layer stacks on one feature transformer, which the engine
+  # takes in turns during a search
+  ls-ensemble: 4
   ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
   ls-remap-min: 50
   ft-hier-factors: true
@@ -289,19 +292,26 @@ common_run_options: &common_run_options
   tree-pc-filter: true
   decided-score: 1000
   decided-accept: 0.3
+  # each set of layer stacks trains on its own 80% of the positions
+  ls-bagging-fraction: 0.8
+  # average of the weights, exported and tested next to the trained weights; the
+  # fine-tuning steps have fewer steps and set decays that cover about 20% of them
+  ema-decay: 0.9999
 
 trainer: &trainer
-  owner: xu-shawn
-  sha: eb5acfe88a0517133645218d74e0481e328543f0
+  owner: TonyCongqianWang
+  sha: d76e2fb088d6d2ac7736bf19b1efd700be242cf6
 
+# master with the net of the recipe without the ensemble
 reference_code: &reference_code
-  owner: xu-shawn
-  sha: 97184939d2779b6a843912221050d02023dc84c6
+  owner: official-stockfish
+  sha: 69c51ed57190ebea7076a33e1caa447cf8fcb9bf
   target: profile-build
 
+# the same master, able to use several sets of layer stacks
 testing_code: &testing_code
-  owner: official-stockfish
-  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
+  owner: TonyCongqianWang
+  sha: 750c05075e58397ddd540b63c955f1e422320847
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -314,19 +324,7 @@ common_step: &common_step
   convert: *common_convert
   trainer: *trainer
 
-# C4 fine-tune: trainer with the L2-SP anchor, FT block sparsity penalty and
-# per-source target scaling; the stage uses flat (non-hierarchical) FT factorizers.
-# JackYBT afe33bd plus the piece-count filter for search-tree samples.
-c4_trainer: &c4_trainer
-  owner: xu-shawn
-  sha: dd41b7e59f8bdfb30cabbedef452e386b6d8ddac
-
-# The C4 trainer plus a learning-rate multiplier for the whole feature transformer
-# and loss weights for leela96 rows and BT6-labelled game rows.
-frozen_ft_trainer: &frozen_ft_trainer
-  owner: xu-shawn
-  sha: a1685093ca2ef07eb0e84a2d57483eda588ae502
-
+# The fine-tuning from the C4 stage on uses flat (non-hierarchical) FT factorizers.
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
   checkpoint2nnue:
@@ -414,16 +412,18 @@ training:
           batch-size: 65536
           lr: "1e-5"
           one-cycle-steps: 163840
+          ema-decay: 0.99997
           lambda-schedule-steps: 163840
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
 
-    # C4 fine-tune (nn-010925df405f.nnue, official-stockfish/Stockfish#7464)
+    # C4 fine-tune (nn-010925df405f.nnue, official-stockfish/Stockfish#7464),
+    # without the FT sparsity penalty, which had no effect in multi-GPU training
     # The trainer rebuilds the previous step's hierarchical .pt with flat FT
     # factorizers and de-coalesces it, as scripts/c4_build_init.py did for the
     # original run, which started from the released nn-f12a5c2e781c.nnue.
     - convert: *c4_convert
-      trainer: *c4_trainer
+      trainer: *trainer
       run:
         <<: *common_run_resume_model
         binpacks: *c4_finetune_binpacks
@@ -438,6 +438,7 @@ training:
           lr: "1.5e-5"
           lr-schedule: onecycle
           one-cycle-steps: 163840
+          ema-decay: 0.99997
           lambda-schedule-steps: 163840
           threat-lr-mult: 0.5
           virtual-ft-weight-decay: 0.0
@@ -445,7 +446,6 @@ training:
           factorized-weight-decay: 0.0
           anchor-wd: 2.0
           anchor-scope: partial
-          nnz-sparse-penalty: 0.002
           target-mode: dual_pf
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
@@ -458,7 +458,7 @@ training:
     # are trained, without the anchor, on the C4 data with loss weights for two row
     # groups, a larger over-estimation term and a wider LTC target curve.
     - convert: *c4_convert
-      trainer: *frozen_ft_trainer
+      trainer: *trainer
       run:
         <<: *common_run_resume_model
         binpacks: *c4_finetune_binpacks
@@ -474,6 +474,7 @@ training:
           lr: "3e-5"
           lr-schedule: onecycle
           one-cycle-steps: 24576
+          ema-decay: 0.9998
           lambda-schedule-steps: 24576
           ft-lr-mult: 0.0
           threat-lr-mult: 0.5
