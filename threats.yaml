@@ -299,7 +299,7 @@ common_run_options: &common_run_options
 # master and --num-subnets, branch multinet
 trainer: &trainer
   owner: tsoj
-  sha: d7b214d54897daec63f2243f729c34d159361e62
+  sha: b432dfd6c36466706874942b5af0139276c8db24
 
 # The master our engine is based on: same search, and its default net is from the unchanged recipe.
 reference_code: &reference_code
@@ -331,14 +331,14 @@ common_step: &common_step
 # Rebased on nnue-pytorch master, plus --num-subnets, branch multinet-c4.
 c4_trainer: &c4_trainer
   owner: tsoj
-  sha: 807d3ac1f8cb1fa6c2b244273122b76dd037912f
+  sha: 919a3b1444b3171832bbb059e39bbd42c0af6069
 
 # The C4 trainer plus a learning-rate multiplier for the whole feature transformer
 # and loss weights for leela96 rows and BT6-labelled game rows. Both are off by default,
 # so the same commit serves the C4 stage.
 frozen_ft_trainer: &frozen_ft_trainer
   owner: tsoj
-  sha: 807d3ac1f8cb1fa6c2b244273122b76dd037912f
+  sha: 919a3b1444b3171832bbb059e39bbd42c0af6069
 
 c4_convert: &c4_convert
   binpack: official-stockfish/master-binpacks/fishpack32.binpack
