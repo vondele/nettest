@@ -1,0 +1,53 @@
+--- a/lib/training_data_entry.h
++++ b/lib/training_data_entry.h
+@@ -53,2 +53,3 @@
+         std::int16_t result;
++        std::uint16_t report_file = UINT16_MAX;
+ 
+--- a/lib/parallel_dataloader.h
++++ b/lib/parallel_dataloader.h
+@@ -359,3 +359,13 @@
+         static constexpr std::size_t sharedChunkQueueCapacity = 256;
+-        using FileChunk = std::vector<unsigned char>;
++        struct FileChunk
++        {
++            std::vector<unsigned char> data;
++            std::uint16_t report_file = UINT16_MAX;
++            void swap(FileChunk& other) noexcept
++            {
++                data.swap(other.data);
++                std::swap(report_file, other.report_file);
++            }
++            void reserve(std::size_t n) { data.reserve(n); }
++        };
+ 
+@@ -660,3 +670,4 @@
+ 
+-                    bool success = m_sharedChunkQueue.put(chunk, [this]() {
++                    FileChunk tagged{std::move(chunk), static_cast<std::uint16_t>(fileId)};
++                    bool success = m_sharedChunkQueue.put(tagged, [this]() {
+                         return this->m_stopFlag.load();
+@@ -684,3 +695,3 @@
+             {
+-                std::vector<unsigned char> m_chunk{};
++                FileChunk m_chunk{};
+                 ChunkReader m_chunkReader{};
+@@ -730,6 +741,7 @@
+                 {
+-                    const auto e = m_chunkReader.next(m_chunk);
++                    auto e = m_chunkReader.next(m_chunk.data);
++                    e.report_file = m_chunk.report_file;
+                     if (m_counter) ++preskip_count;
+ 
+-                    if (!m_chunkReader.hasNext(m_chunk))
++                    if (!m_chunkReader.hasNext(m_chunk.data))
+                     {
+@@ -973,5 +985,5 @@
+ 
+-        bool fetchNextChunkFromSharedQueue(ChunkReader& m_chunkReader, std::vector<unsigned char>& m_chunk)
+-        {
+-            if (!m_chunkReader.hasNext(m_chunk))
++        bool fetchNextChunkFromSharedQueue(ChunkReader& m_chunkReader, FileChunk& m_chunk)
++        {
++            if (!m_chunkReader.hasNext(m_chunk.data))
+             {
