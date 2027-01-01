@@ -295,13 +295,13 @@ trainer: &trainer
   sha: eb5acfe88a0517133645218d74e0481e328543f0
 
 reference_code: &reference_code
-  owner: xu-shawn
-  sha: 97184939d2779b6a843912221050d02023dc84c6
+  owner: official-stockfish
+  sha: f520c97ee70bf4051529a365d5eee2303d0da3a9
   target: profile-build
 
 testing_code: &testing_code
   owner: official-stockfish
-  sha: eddeb1efac08b29133ff001c2ac82cb4f9afa60f
+  sha: f520c97ee70bf4051529a365d5eee2303d0da3a9
   target: profile-build
 
 # --- Grouped Structure Anchors for Redundancy Reduction ---
@@ -439,6 +439,9 @@ training:
           lr-schedule: onecycle
           one-cycle-steps: 163840
           lambda-schedule-steps: 163840
+          start-lambda: 0.8
+          end-lambda: 0.8
+          lambda-cycle-delta: 0.0
           threat-lr-mult: 0.5
           virtual-ft-weight-decay: 0.0
           dense-weight-decay: 0.0
@@ -475,6 +478,9 @@ training:
           lr-schedule: onecycle
           one-cycle-steps: 24576
           lambda-schedule-steps: 24576
+          start-lambda: 0.8
+          end-lambda: 0.8
+          lambda-cycle-delta: 0.0
           ft-lr-mult: 0.0
           threat-lr-mult: 0.5
           virtual-ft-weight-decay: 0.0
