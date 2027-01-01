@@ -439,6 +439,9 @@ training:
           lr-schedule: onecycle
           one-cycle-steps: 163840
           lambda-schedule-steps: 163840
+          start-lambda: 0.8
+          end-lambda: 0.8
+          lambda-cycle-delta: 0.0
           threat-lr-mult: 0.5
           virtual-ft-weight-decay: 0.0
           dense-weight-decay: 0.0
@@ -475,6 +478,9 @@ training:
           lr-schedule: onecycle
           one-cycle-steps: 24576
           lambda-schedule-steps: 24576
+          start-lambda: 0.8
+          end-lambda: 0.8
+          lambda-cycle-delta: 0.0
           ft-lr-mult: 0.0
           threat-lr-mult: 0.5
           virtual-ft-weight-decay: 0.0
